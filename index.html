@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小小探險家｜四模式 × 六招式 AI 自主學習系統</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN（成長儀表板圖表） -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Zen Maru Gothic（圓體可愛風）＋ Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: #FFFDF7;
+      background-image: radial-gradient(#FDE68A 1.3px, transparent 1.3px), radial-gradient(#FBCFE8 1.3px, #FFFDF7 1.3px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #334155;
+    }
+    .kid-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.15s ease;
+    }
+    .kid-btn:hover {
+      transform: translateY(-2px);
+    }
+    .kid-btn:active {
+      transform: scale(0.95) translateY(1px);
+    }
+    .cute-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid #FDE68A;
+      box-shadow: 0 8px 0 #FDE68A, 0 14px 24px -8px rgba(251, 146, 60, 0.18);
+    }
+    .cute-float {
+      animation: cuteFloat 2.8s ease-in-out infinite;
+    }
+    @keyframes cuteFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .svg-hotspot {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .svg-hotspot:hover {
+      filter: drop-shadow(0 4px 8px rgba(249, 115, 22, 0.45));
+    }
+    .pulse-mic {
+      animation: pulseMic 1s infinite;
+    }
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 頂部導覽列（含六大招式下拉式選擇） ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-rose-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 系統標題與可愛吉祥物 -->
+      <div class="flex items-center gap-3">
+        <div class="cute-float w-12 h-12 rounded-3xl bg-gradient-to-br from-rose-400 via-orange-400 to-amber-400 text-white flex items-center justify-center text-2xl shadow-md border-2 border-white">
+          🦊
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black text-slate-800 leading-tight tracking-tight">小小探險家 AI 自主學習</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-black">☁️ 試算表已連線</span>
+          </div>
+          <p class="text-[11px] sm:text-xs font-bold text-rose-500 mt-0.5">✨ 六年級自然四模式 × 六大 AI 學習招式手帳</p>
+        </div>
+      </div>
+
+      <!-- 主分頁與「六大招式」下拉選單 -->
+      <nav class="flex flex-wrap items-center gap-2 bg-rose-50/90 p-1.5 rounded-3xl border-2 border-rose-200 shadow-inner">
+        <button onclick="closeStrategyHub(); switchMainTab('learn')" id="tab-btn-learn"
+          class="kid-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all bg-gradient-to-r from-rose-400 to-orange-400 text-white shadow-md">
+          🎒 開始探險
+        </button>
+
+        <!-- 六大招式下拉式選擇器 -->
+        <div class="relative flex items-center">
+          <select id="nav-strategy-select" onchange="handleNavStrategyChange(this.value)"
+            aria-label="選擇六大 AI 學習招式"
+            class="kid-btn appearance-none cursor-pointer pl-3.5 pr-8 py-2 rounded-2xl text-xs sm:text-sm font-black bg-violet-100 hover:bg-violet-200 text-violet-900 border-2 border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-400">
+            <option value="">🗺️ 六大招式（點我選擇）</option>
+            <option value="retrieval">🧠 1. 提取（主動回憶）</option>
+            <option value="feynman">🧒 2. 說給別人聽（費曼）</option>
+            <option value="spaced">⏳ 3. 間隔（跨週大亂鬥）</option>
+            <option value="interleaving">🔀 4. 交錯（先選方法再答題）</option>
+            <option value="metacog">🎯 5. 後設認知（把握度×對錯）</option>
+            <option value="detective">🕵️ 6. 錯題偵探（找第一個錯）</option>
+            <option value="map">📖 查看「四模式×六招式」對照表</option>
+          </select>
+          <span class="pointer-events-none absolute right-2.5 text-violet-700 text-xs font-black">▼</span>
+        </div>
+
+        <button onclick="closeStrategyHub(); switchMainTab('dashboard')" id="tab-btn-dashboard"
+          class="kid-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all text-slate-700 hover:bg-rose-100/70">
+          🏆 成長紀錄
+        </button>
+        <button onclick="closeStrategyHub(); switchMainTab('setup')" id="tab-btn-setup"
+          class="kid-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all text-slate-700 hover:bg-rose-100/70">
+          ⚙️ 試算表設定
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 獨立分頁：六大招式自主練功房 ==================== -->
+  <section id="view-strategies" class="hidden max-w-5xl w-full mx-auto px-4 py-6 space-y-5 fade-in"></section>
+
+  <!-- ==================== 主系統容器（原 7 步驟四模式架構 + 儀表板 + 設定） ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- 分頁 1：🎒 開始探險（7 步驟四模式自主學習） -->
+    <section id="view-learn" class="space-y-6 fade-in">
+      <!-- 7 步驟進度條 -->
+      <div id="step-progress-bar" class="bg-white/95 rounded-3xl border-3 border-rose-200 p-3 sm:p-4 shadow-sm overflow-x-auto"></div>
+      <!-- 當前步驟主要內容 -->
+      <div id="step-content" class="cute-card rounded-[2rem] p-5 sm:p-7"></div>
+    </section>
+
+    <!-- 分頁 2：🏆 成長紀錄儀表板 -->
+    <section id="view-dashboard" class="hidden space-y-6 fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-3xl border-2 border-amber-200 shadow-sm">
+        <div>
+          <h2 class="text-2xl font-black text-slate-800">🏆 我的探險成長儀表板</h2>
+          <p class="text-sm text-slate-500 mt-0.5">比較四種學習模式的進步分數、動機與 7 日延宕記憶力</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openStrategyHub('spaced')" class="kid-btn px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs sm:text-sm font-black shadow">
+            ⏳ 間隔重複大亂鬥
+          </button>
+          <button onclick="pullFromGoogleSheets()" class="kid-btn px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs sm:text-sm font-black shadow">
+            ☁️ 從試算表同步
+          </button>
+          <button onclick="exportCSV()" class="kid-btn px-4 py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs sm:text-sm font-black shadow">
+            📥 匯出 CSV
+          </button>
+          <button onclick="exportJSON()" class="kid-btn px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-black shadow">
+            💾 備份 JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- 數據摘要卡片 -->
+      <div id="dashboard-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Chart.js 圖表區 -->
+      <div class="bg-white p-5 rounded-3xl border-2 border-amber-200 shadow-sm space-y-3">
+        <h3 class="text-lg font-black text-slate-800">📊 四種學習模式平均成績比較（前測 vs 後測 vs 7日延宕）</h3>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="modeChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 學習歷程明細表 -->
+      <div class="bg-white p-5 rounded-3xl border-2 border-amber-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-black text-slate-800">📋 歷次探險紀錄與 7 日延宕測驗</h3>
+          <span class="text-xs font-bold text-slate-500">完成探險後會自動存檔並同步至 Google 試算表</span>
+        </div>
+        <div id="dashboard-table" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：⚙️ Google 試算表與 GitHub Pages 設定指南 -->
+    <section id="view-setup" class="hidden space-y-6 fade-in">
+      <div class="cute-card p-5 sm:p-6 rounded-[2rem] space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-black text-slate-800">⚙️ Google 試算表與 GitHub 部署設定</h2>
+            <p class="text-sm text-slate-600 mt-1">已內建你的專屬試算表 ID：<code class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-lg font-bold text-xs break-all">1F7FqZD4zoOMsuMes6IUVkYtk6gkYqvE8KK5o1SeNOIc</code></p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-2xl bg-emerald-100 text-emerald-900 border-2 border-emerald-300 text-xs font-black">
+            ✅ 已自動帶入 /exec 雲端寫入網址
+          </span>
+        </div>
+
+        <!-- 連線設定表單 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/70 p-4 rounded-2xl border-2 border-amber-200">
+          <div class="space-y-1.5">
+            <label class="text-sm font-black text-slate-800">1. Google Apps Script 網頁應用程式網址（/exec 結尾）</label>
+            <input id="input-sheets-url" type="url" placeholder="https://script.google.com/macros/s/....../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 bg-white text-sm focus:outline-none focus:border-orange-500" />
+            <p class="text-xs text-slate-500">貼上部署完成後的「網頁應用程式網址」，成績就會自動寫入試算表！</p>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-sm font-black text-slate-800">2. Gemini API 金鑰（選填，留空可自動使用內建導師）</label>
+            <input id="input-gemini-key" type="password" placeholder="留空即可運作（上傳 GitHub 時可選填）"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 bg-white text-sm focus:outline-none focus:border-orange-500" />
+            <p class="text-xs text-slate-500">若沒填金鑰，系統內建的六大招式離線導師依然會順暢引導學生。</p>
+          </div>
+          <div class="md:col-span-2 flex flex-wrap gap-2 pt-1">
+            <button onclick="saveSettings()" class="kid-btn px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-black shadow">
+              💾 儲存設定
+            </button>
+            <button onclick="testSheetsConnection()" class="kid-btn px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-black shadow">
+              🧪 測試寫入一筆範例資料到試算表
+            </button>
+          </div>
+        </div>
+
+        <!-- Apps Script 程式碼複製區 -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-slate-800">📜 步驟 A：複製這段 Code.gs 貼到 Google 試算表的 Apps Script</h3>
+            <button onclick="copyGasCode()" class="kid-btn px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-black shadow">
+              📋 一鍵複製 Code.gs
+            </button>
+          </div>
+          <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed"></pre>
+        </div>
+
+        <!-- 圖文操作步驟 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2 text-sm">
+            <h4 class="font-black text-sky-900">📊 Google 試算表部署步驟（只要做一次）</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+              <li>打開你的 Google 試算表，點上方選單「<strong>擴充功能 → Apps Script</strong>」。</li>
+              <li>刪除編輯器內原有內容，貼上上方複製的 <strong>Code.gs</strong> 並按儲存。</li>
+              <li>點右上角「<strong>部署 → 新增部署作業</strong>」，類型選「<strong>網頁應用程式</strong>」。</li>
+              <li>執行身分選「<strong>我</strong>」，存取權選「<strong>所有人</strong>」，點「部署」並授權。</li>
+              <li>複製 <code>https://script.google.com/macros/s/.../exec</code> 貼回上方欄位按儲存！</li>
+            </ol>
+          </div>
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 space-y-2 text-sm">
+            <h4 class="font-black text-purple-900">🚀 放到 GitHub Pages 給全班用</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+              <li>在 GitHub 建立一個新的公開 Repository（例如 <code>ai-science-explorer</code>）。</li>
+              <li>將這份 <code>index.html</code>（可先在程式碼最上方的 <code>DEFAULT_SHEETS_WEBAPP_URL</code> 填入你的 <code>/exec</code> 網址）上傳到倉庫。</li>
+              <li>進入 <strong>Settings → Pages</strong>，Branch 選 <code>main</code> 後按 Save。</li>
+              <li>等約 1 分鐘就會得到專屬網址，學生用平板或電腦點開即可自主學習，成績自動寫入試算表！</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 通用彈窗（取代 alert/confirm） ==================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-amber-300 max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-amber-100 pb-3">
+        <h3 id="modal-title" class="text-lg sm:text-xl font-black text-slate-800">提示訊息</h3>
+        <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 浮動 Toast 提示 ==================== -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-msg" class="px-5 py-3 rounded-2xl shadow-xl font-black text-sm text-white bg-slate-800"></div>
+  </div>
+
+  <!-- ==================== 完整 JavaScript 邏輯 ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 系統設定與 Google 試算表常數（已綁定使用者專屬試算表 ID 與 Web App 網址）
+    // =========================================================================
+    const TARGET_SPREADSHEET_ID = '1F7FqZD4zoOMsuMes6IUVkYtk6gkYqvE8KK5o1SeNOIc';
+    // 已直接內建你的 Google Apps Script 網頁應用程式網址，上傳 GitHub 即可直接寫入試算表！
+    const DEFAULT_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbznwsq5kTUm-TuHRU3wsS9g4pi7a0zZPVWdUbBC48uGhwhzfku2Sz-XOmM9U6fef7Onmg/exec';
+
+    const STORAGE_KEYS = {
+      RECORDS: 'kid_ai_explorer_records_v3',
+      SETTINGS: 'kid_ai_explorer_settings_v4'
+    };
+
+    let settings = loadSettings();
+    let records = loadRecords();
+    let modeChartInstance = null;
+    let timerInterval = null;
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          sheetsUrl: parsed.sheetsUrl || DEFAULT_SHEETS_WEBAPP_URL,
+          geminiKey: parsed.geminiKey || '',
+          studentName: parsed.studentName || '探險小隊長'
+        };
+      } catch (e) {
+        return { sheetsUrl: DEFAULT_SHEETS_WEBAPP_URL, geminiKey: '', studentName: '探險小隊長' };
+      }
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.RECORDS);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistRecords() {
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+    }
+
+    // =========================================================================
+    // 2. 四種專為國小生設計的自主學習模式定義
+    // =========================================================================
+    const MODES = {
+      text_ai: {
+        id: 'text_ai',
+        icon: '📖',
+        name: '故事閱讀＋AI 偵探',
+        short: '文字＋AI',
+        color: 'sky',
+        badge: 'bg-sky-100 text-sky-800 border-sky-300',
+        desc: '讀白話探險故事、聽語音朗讀，反白不懂的字直接問 AI 老師！',
+        strategiesTag: '融入：🧠提取回憶 ＋ 🧒費曼講解 ＋ 🕵️錯題偵探'
+      },
+      image_ai: {
+        id: 'image_ai',
+        icon: '🖼️',
+        name: '互動圖鑑＋AI 導覽',
+        short: '圖像＋AI',
+        color: 'emerald',
+        badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        desc: '點擊彩色岩石與地形圖（含北投唭哩岸石），邊看圖邊問 AI！',
+        strategiesTag: '融入：🧠圖像提取 ＋ 🧒看圖教小朋友 ＋ 🕵️偵探'
+      },
+      game: {
+        id: 'game',
+        icon: '🎮',
+        name: '交錯闖關大挑戰',
+        short: '互動遊戲',
+        color: 'purple',
+        badge: 'bg-purple-100 text-purple-800 border-purple-300',
+        desc: '兩階段答題闖關！先選「判斷方法」再選答案，收集滿分星星！',
+        strategiesTag: '融入：🔀交錯練習 ＋ 🕵️即時錯題提示'
+      },
+      physical: {
+        id: 'physical',
+        icon: '🔬',
+        name: '動手做實驗＋語音日誌',
+        short: '實體互動',
+        color: 'amber',
+        badge: 'bg-amber-100 text-amber-900 border-amber-300',
+        desc: '跟著安全任務卡動手摸一摸、做實驗，用麥克風說出你的發現！',
+        strategiesTag: '融入：🧒費曼語音講解 ＋ 🎯後設認知反思'
+      }
+    };
+
+    // =========================================================================
+    // 3. 六大 AI 學習策略（招式）設定
+    // =========================================================================
+    const AI_STRATEGIES = {
+      retrieval: {
+        id: 'retrieval',
+        num: 1,
+        icon: '🧠',
+        name: '🧠 1. 提取（主動回憶）',
+        short: '提取檢核',
+        guide: '闔上課本，把記得的重點說出來！AI 會幫你分類成「✅ 說對的、🔍 漏掉的、⚠️ 最容易忘記的 2 件事」。',
+        systemPrompt: `你是親切的國小自然科 AI 老師，現在執行【策略1：提取（主動回憶）】。
+請根據學生寫的回憶內容與主題重點：
+1. 分成「✅ 你說對的」、「🔍 漏掉的重點」、「⚠️ 小心記錯的」三點簡短回饋。
+2. 針對漏掉的部分，先給一個生活小提示引導思考（不直接全講完）。
+3. 最後提醒「最容易忘記的 2 件事」。全程用適合國小五六年級的繁體中文，150字以內。`
+      },
+      feynman: {
+        id: 'feynman',
+        num: 2,
+        icon: '🧒',
+        name: '🧒 2. 說給別人聽（費曼）',
+        short: '教二年級小朋友',
+        guide: '把剛學到的知識講給「完全不懂的二年級小朋友」聽！聽不懂時 AI 一次只問 1 個問題，絕不幫你說完！',
+        systemPrompt: `你現在要扮演「完全不懂自然課的國小二年級小朋友」，執行【策略2：費曼學習法】。
+規則：
+1. 語氣天真可愛（例如：「哇～可是我還是不懂耶！」）。
+2. 如果學生用太難的名詞或跳太快，你「一次只問 1 個簡單問題」，絕對不可以幫學生把話說完或自己講出正確知識！
+3. 如果學生講得很清楚白話，稱讚哪裡清楚並問還有沒有漏掉的地方。限120字內。`
+      },
+      interleaving: {
+        id: 'interleaving',
+        num: 4,
+        icon: '🔀',
+        name: '🔀 4. 交錯辨別',
+        short: '交錯練習',
+        guide: '把容易搞混的概念混在一起比一比！回答前先說「要用哪個判斷方法」，AI 會幫你抓出最容易搞混的組合。',
+        systemPrompt: `你是國小自然科 AI 老師，執行【策略4：交錯練習】。
+把相似容易搞混的概念（如凹岸vs凸岸、沉積岩vs火成岩、上游vs中游vs下游）混在一起考學生。
+要求學生先說明「要用哪個判斷線索」。若選錯，不要直接給答案，而是反問一個問題讓學生發現差別。限130字內。`
+      },
+      detective: {
+        id: 'detective',
+        num: 6,
+        icon: '🕵️',
+        name: '🕵️ 6. 錯題偵探',
+        short: '找第一個錯的地方',
+        guide: '把寫錯的題目或想法告訴偵探！AI 會找出「第一個開始錯的地方」，不直接給答案，先問一個檢查問題帶你自己想通！',
+        systemPrompt: `你是國小自然科 AI 偵探，執行【策略6：錯題偵探】。
+規則：
+1. 找出學生想法或答錯步驟中「第一個開始錯的地方」。
+2. 絕對不直接給正確答案！
+3. 先問一個具體的小問題，引導學生回頭檢查那個關鍵步驟並自己重做。限130字內。`
+      }
+    };
+
+    const HUB_STRATEGIES_META = [
+      { id: 'retrieval', num: 1, icon: '🧠', name: '提取回憶', sub: '闔書主動說重點' },
+      { id: 'feynman', num: 2, icon: '🧒', name: '教小朋友', sub: '費曼學習法' },
+      { id: 'spaced', num: 3, icon: '⏳', name: '間隔亂鬥', sub: '跨週混題複習' },
+      { id: 'interleaving', num: 4, icon: '🔀', name: '交錯辨別', sub: '先選方法再答題' },
+      { id: 'metacog', num: 5, icon: '🎯', name: '後設認知', sub: '把握度×對錯表' },
+      { id: 'detective', num: 6, icon: '🕵️', name: '錯題偵探', sub: '找第一個錯的地方' }
+    ];
+
+    // =========================================================================
+    // 4. 國小自然四大主題教材（含北投本土「唭哩岸石」專屬圖鑑與 4 題精簡測驗）
+    // =========================================================================
+    const TOPICS = {
+      T3: {
+        id: 'T3',
+        emoji: '🪨',
+        shortTitle: '岩石、礦物與北投唭哩岸石',
+        title: 'T3：認識岩石、礦物與北投本土「唭哩岸石」',
+        promptQuestion: '你摸過北投的「唭哩岸石」嗎？岩石和礦物有什麼不一樣？要怎麼比哪一塊石頭比較硬？',
+        thoughtChips: [
+          '我覺得北投的唭哩岸石摸起來粗粗的，',
+          '岩石是由不同礦物組成的，例如花崗岩，',
+          '比硬度可以用兩塊石頭互刮，有凹痕的比較軟，',
+          '以前的人用唭哩岸石來蓋臺北城牆和房子！'
+        ],
+        keyAskChips: [
+          '北投的唭哩岸石是哪一種岩石？有什麼特徵？',
+          '兩塊石頭互刮，出現凹痕的是比較硬還是比較軟？',
+          '花崗岩上面黑黑、白白、粉紅色的顆粒是什麼？',
+          '以前的人為什麼愛用唭哩岸石蓋臺北城牆和爐灶？'
+        ],
+        aiHints: [
+          '💡 線索 1：北投「唭哩岸石」是細沙層層堆積壓實形成的「沉積岩（石英砂岩）」，表面常有淡黃到橘褐色的美麗波紋喔！',
+          '💡 線索 2：兩塊礦物互刮比硬度時，受傷出現「凹痕」的那一塊是比較「軟」的！（硬度：石英 ＞ 方解石 ＞ 滑石）',
+          '💡 線索 3：岩石就像「綜合餅乾」，礦物是裡面的「巧克力豆、堅果」；花崗岩就是由長石、石英、黑雲母三種礦物組成的！'
+        ],
+        textMaterial: `
+          <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3 text-slate-800 leading-relaxed text-sm sm:text-base">
+            <div class="flex items-center justify-between">
+              <h4 class="text-lg font-black text-amber-900">📖 探險故事：北投的寶藏石頭——唭哩岸石</h4>
+              <button type="button" onclick="speakText('北投的唭哩岸石是臺灣北投非常有名的本土岩石，它屬於沉積岩中的石英砂岩。摸起來粗粗沙沙的，上面常有淡黃色帶橘褐色的波紋。因為它非常耐火、耐高溫又容易雕刻，清朝時期蓋臺北府城牆和古厝爐灶都愛用它。另外，岩石是由礦物組成的，例如花崗岩含有石英、長石、黑雲母。想比礦物誰比較硬，只要拿來互刮，出現凹痕的就是比較軟的那一塊！')"
+                class="kid-btn px-3 py-1.5 bg-white border-2 border-amber-300 rounded-xl text-xs font-black">🔊 聽故事</button>
+            </div>
+            <p>🏡 <strong>北投本土名石「唭哩岸石」</strong>：產在臺北市北投區唭哩岸一帶，是由古老海洋裡的細沙層層堆積壓實形成的<mark class="bg-yellow-200 px-1 rounded font-bold">沉積岩（石英砂岩）</mark>。它摸起來粗粗沙沙的，常有淡黃到橘褐色的天然波紋！因為<mark class="bg-yellow-200 px-1 rounded font-bold">耐火、耐高溫又好雕刻</mark>，以前的人拿它來蓋<strong>臺北府城牆、學校圍牆和廚房爐灶</strong>。</p>
+            <p>💎 <strong>岩石 vs 礦物</strong>：岩石是由一種或多種「礦物」組成的。例如常見的火成岩<strong>花崗岩</strong>，仔細看有白、粉紅、黑三種顆粒，分別是石英、長石和黑雲母；太魯閣的<strong>大理岩</strong>則是經過高溫高壓變身的<strong>變質岩</strong>。</p>
+            <p>🔍 <strong>互刮比硬度</strong>：想知道兩塊礦物誰比較硬？拿來互相輕輕刮一下！<strong>出現凹痕（受傷）的是比較軟的</strong>，沒有凹痕的是比較硬的（硬度：石英 ＞ 方解石 ＞ 滑石）。</p>
+          </div>
+        `,
+        imageSvg: `
+          <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-base sm:text-lg font-black text-emerald-900">🖼️ 互動岩石圖鑑（點選每一塊石頭看秘密！）</h4>
+              <span class="text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-200">👇 點圖上的石頭</span>
+            </div>
+            <svg viewBox="0 0 680 260" class="w-full h-auto rounded-2xl bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-100 border-2 border-emerald-200">
+              <!-- 北投唭哩岸石（主角放大展示） -->
+              <g class="svg-hotspot" onclick="showSvgInfo('🏡 北投本土「唭哩岸石」（石英砂岩／沉積岩）', '產於臺北北投！由古老海底細沙堆積壓實而成，摸起來粗粗沙沙的，有淡黃與橘褐色鐵質波紋。因為耐高溫、耐火又好雕刻，清代臺北城牆、北投老圍牆和古早爐灶都用它建造！')">
+                <rect x="20" y="25" width="210" height="210" rx="22" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+                <path d="M55 155 Q45 95 95 75 Q155 58 195 100 Q210 155 170 182 Q105 195 55 155 Z" fill="#FDE68A" stroke="#B45309" stroke-width="3"/>
+                <!-- 砂岩橘褐波紋 -->
+                <path d="M68 122 Q115 102 182 118" fill="none" stroke="#EA580C" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+                <path d="M64 145 Q122 128 186 146" fill="none" stroke="#C2410C" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+                <path d="M80 166 Q128 156 168 168" fill="none" stroke="#D97706" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                <!-- 沙粒點點 -->
+                <circle cx="95" cy="95" r="2.2" fill="#92400E"/><circle cx="130" cy="92" r="2" fill="#92400E"/>
+                <circle cx="155" cy="132" r="2.2" fill="#92400E"/><circle cx="105" cy="155" r="2" fill="#92400E"/>
+                <text x="125" y="54" text-anchor="middle" font-size="15" font-weight="900" fill="#92400E">⭐ 北投唭哩岸石</text>
+                <text x="125" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">沉積岩・石英砂岩（點我看）</text>
+              </g>
+
+              <!-- 花崗岩 -->
+              <g class="svg-hotspot" onclick="showSvgInfo('🌋 花崗岩（火成岩）', '由岩漿在地下慢慢冷卻形成，非常堅硬！仔細看表面有白色（石英）、粉紅（長石）、黑色（黑雲母）三種礦物顆粒，常用來做地板和紀念碑。')">
+                <rect x="250" y="25" width="190" height="210" rx="22" fill="#F1F5F9" stroke="#64748B" stroke-width="3"/>
+                <polygon points="290,170 278,105 335,75 405,95 415,162 350,185" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+                <circle cx="315" cy="115" r="5" fill="#F472B6"/><circle cx="355" cy="105" r="5" fill="#FFFFFF"/>
+                <circle cx="378" cy="138" r="5" fill="#1E293B"/><circle cx="330" cy="150" r="5" fill="#1E293B"/>
+                <circle cx="362" cy="158" r="5" fill="#F472B6"/><circle cx="305" cy="145" r="4.5" fill="#FFFFFF"/>
+                <text x="345" y="54" text-anchor="middle" font-size="15" font-weight="900" fill="#334155">🌋 花崗岩</text>
+                <text x="345" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">火成岩・三種礦物</text>
+              </g>
+
+              <!-- 礦物互刮比硬度 -->
+              <g class="svg-hotspot" onclick="showSvgInfo('💎 礦物互刮比硬度（石英 ＞ 方解石 ＞ 滑石）', '把兩塊礦物互相刮一下：表面留下「凹痕」代表它受傷了，所以是比較軟的那一塊！石英很硬、滑石最軟（可以做成爽身粉）。')">
+                <rect x="460" y="25" width="200" height="210" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/>
+                <!-- 石英 -->
+                <polygon points="495,120 515,75 545,95 535,140" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+                <text x="515" y="160" text-anchor="middle" font-size="12" font-weight="900" fill="#0369A1">石英(硬)</text>
+                <!-- 互刮箭頭 -->
+                <text x="560" y="118" text-anchor="middle" font-size="22">⚔️</text>
+                <!-- 方解石帶凹痕 -->
+                <rect x="580" y="88" width="55" height="50" rx="8" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5"/>
+                <line x1="590" y1="102" x2="625" y2="125" stroke="#DC2626" stroke-width="3" stroke-dasharray="4,2"/>
+                <text x="608" y="160" text-anchor="middle" font-size="12" font-weight="900" fill="#B91C1C">有凹痕(軟)</text>
+                <text x="560" y="54" text-anchor="middle" font-size="15" font-weight="900" fill="#0369A1">💎 互刮比硬度</text>
+                <text x="560" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0284C7">有凹痕＝比較軟！</text>
+              </g>
+            </svg>
+            <div id="svg-info-box" class="bg-white border-2 border-emerald-300 rounded-2xl p-3.5 text-sm text-slate-700 font-bold">
+              👆 點選上方「北投唭哩岸石」、「花崗岩」或「互刮比硬度」，就能聽見詳細秘密喔！
+            </div>
+          </div>
+        `,
+        gameItems: [
+          { q: '臺北市北投區著名的「唭哩岸石」，摸起來粗粗沙沙的，它是哪一種岩石？', options: ['沉積岩（石英砂岩）', '火山噴出的岩漿岩', '太空掉下來的隕石'], ans: 0, clue: '它是由海底細沙一層一層堆積壓實形成的喔！' },
+          { q: '以前的人蓋臺北府城牆和古早廚房爐灶時，為什麼特別愛用北投「唭哩岸石」？', options: ['耐火、耐高溫又好雕刻', '因為它會自己發光', '因為它輕到能浮在水上'], ans: 0, clue: '想想廚房爐灶每天都要生火，石頭最需要什麼本領？' },
+          { q: '小美拿「石英」和「方解石」互刮，結果「方解石」出現一道凹痕，誰比較硬？', options: ['石英比較硬', '方解石比較硬', '兩塊一樣硬'], ans: 0, clue: '出現凹痕代表受傷了，受傷的那一塊比較軟喔！' },
+          { q: '花崗岩上面有黑、白、粉紅三種不同顏色的顆粒，這代表岩石是由什麼組成的？', options: ['一種或多種礦物', '彩色塑膠黏土', '乾掉的樹葉'], ans: 0, clue: '岩石像綜合餅乾，裡面的不同顆粒就是礦物喔！' }
+        ],
+        physicalGuide: {
+          materials: ['家裡或校園撿到的 2 顆不同石頭（或北投公園觀察唭哩岸石圍牆照片）', '放大鏡（選用）', '1 元硬幣或迴紋針'],
+          safety: '互刮石頭時請輕輕刮，不要用力敲打石頭，以免碎屑飛起傷到眼睛；做完實驗記得洗手！',
+          steps: [
+            '摸一摸兩顆石頭的表面：哪一顆像北投唭哩岸石一樣粗粗沙沙的？哪一顆比較光滑？',
+            '用放大鏡看看石頭上有沒有不同顏色的礦物小顆粒。',
+            '拿兩顆石頭輕輕互刮，觀察哪一顆留下凹痕（留下凹痕的比較軟喔！）。'
+          ]
+        },
+        tests: {
+          pre: [
+            { q: '臺北市北投區非常有名的本土岩石「唭哩岸石」，屬於哪一種岩石？', opts: ['沉積岩（石英砂岩）', '火成岩（花崗岩）', '變質岩（大理岩）', '人造塑膠石'], a: 0 },
+            { q: '拿兩塊礦物互相刮一下，結果甲礦物出現明顯的凹痕，這代表什麼？', opts: ['甲礦物比較軟', '甲礦物比較硬', '甲礦物比較重', '兩塊一樣硬'], a: 0 },
+            { q: '花崗岩表面有白、粉紅、黑三種顆粒，是因為岩石由什麼組成？', opts: ['多種不同的礦物', '三種顏色的油漆', '乾掉的樹皮', '細小的貝殼'], a: 0 },
+            { q: '以前的人常拿北投唭哩岸石蓋臺北城牆和古早爐灶，主要是因為它具有什麼特性？', opts: ['耐火耐高溫又好雕刻', '泡水會變軟', '會發出香味', '透明像玻璃'], a: 0 }
+          ],
+          post: [
+            { q: '如果你去北投老街看到淡黃帶橘褐波紋、摸起來粗粗沙沙的古牆石頭，它最可能是？', opts: ['唭哩岸石（石英砂岩）', '光滑的大理岩', '黑色的玄武岩', '透明的水晶'], a: 0 },
+            { q: '小華用指甲就能把「滑石」刮出凹痕，代表指甲和滑石誰比較硬？', opts: ['指甲比較硬', '滑石比較硬', '一樣硬', '無法比較'], a: 0 },
+            { q: '關於「岩石」與「礦物」的關係，下面哪一句說法最正確？', opts: ['岩石由一種或多種礦物組成', '礦物是由很多岩石組成', '岩石和礦物完全沒關係', '只有花崗岩有礦物'], a: 0 },
+            { q: '太魯閣峽谷的大理岩是由原本的岩石經過「高溫高壓」變身而成，它屬於？', opts: ['變質岩', '沉積岩', '火成岩', '人造磚'], a: 0 }
+          ],
+          delayed: [
+            { q: '【跨週挑戰】北投本土名石「唭哩岸石」是因為細沙堆積壓實形成的，屬於哪一類岩石？', opts: ['沉積岩（石英砂岩）', '火成岩', '變質岩', '冰塊岩'], a: 0 },
+            { q: '【跨週挑戰】拿石英和方解石互刮，方解石留下凹痕，請問哪一個比較軟？', opts: ['方解石比較軟', '石英比較軟', '一樣硬', '看顏色決定'], a: 0 }
+          ]
+        }
+      },
+      T1: {
+        id: 'T1',
+        emoji: '🌊',
+        shortTitle: '流水侵蝕、搬運與海岸地形',
+        title: 'T1：流水如何改變地表？（陡坡、曲流與海岸）',
+        promptQuestion: '下雨時水流在「陡坡」還是「緩坡」跑得比較快？河流轉彎的地方哪一邊容易被水沖走？',
+        thoughtChips: [
+          '坡度越陡，水流越快，沖出來的水溝越深，',
+          '河流轉彎處，外側凹岸水流快會侵蝕，',
+          '內側凸岸水流慢，泥沙會堆積下來，',
+          '海浪會沖出海岸洞穴，也會堆出沙灘！'
+        ],
+        keyAskChips: [
+          '陡坡和緩坡的水流，哪一個侵蝕力比較強？',
+          '河流轉彎處「凹岸」和「凸岸」要怎麼分辨？',
+          '海蝕地形和海積沙灘有什麼不一樣？',
+          '太魯閣峽谷是被什麼自然力量切出來的？'
+        ],
+        aiHints: [
+          '💡 線索 1：想想溜滑梯！坡度越陡滑得越快，所以陡坡水流急、水溝深、泥沙被搬得更遠！',
+          '💡 線索 2：河流轉彎時，外側「凹岸」水衝得快會把土挖走（侵蝕）；內側「凸岸」水流慢，泥沙停下來堆積！',
+          '💡 線索 3：海浪把岩石沖出洞叫「海蝕」，把細沙堆成沙灘叫「海積」！'
+        ],
+        textMaterial: `
+          <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 space-y-3 text-slate-800 leading-relaxed text-sm sm:text-base">
+            <div class="flex items-center justify-between">
+              <h4 class="text-lg font-black text-sky-900">📖 探險故事：超級雕刻家——流水與海浪</h4>
+              <button type="button" onclick="speakText('流水是大自然的超級雕刻家！坡度越陡，水流越快，侵蝕力量越強，沖出來的水溝越深，泥沙也會被搬運得越遠。河流轉彎時，外側凹岸水流急、容易侵蝕；內側凸岸水流慢、泥沙會堆積。海邊的海浪也是，沖走岩石會形成海蝕洞，堆積細沙會形成美麗的沙灘！')"
+                class="kid-btn px-3 py-1.5 bg-white border-2 border-sky-300 rounded-xl text-xs font-black">🔊 聽故事</button>
+            </div>
+            <p>⛰️ <strong>陡坡 vs 緩坡</strong>：像溜滑梯一樣，坡度越<mark class="bg-yellow-200 px-1 rounded font-bold">陡</mark>，水流速度越快，侵蝕力量越強，沖出的水溝越深，小石頭和泥沙被搬運得越遠。</p>
+            <p>↪️ <strong>河流轉彎（凹岸侵蝕、凸岸堆積）</strong>：水流轉彎時會往外側甩，所以外側<strong>凹岸</strong>水流急、容易把泥土沖走（侵蝕）；內側<strong>凸岸</strong>水流慢，泥沙停下來變成沙洲（堆積）。</p>
+            <p>🏖️ <strong>海岸地形</strong>：海浪不斷拍打岩石形成<strong>海蝕洞、海蝕平臺</strong>；把細沙堆起來形成<strong>海積沙灘</strong>（例如福隆沙灘）。</p>
+          </div>
+        `,
+        imageSvg: `
+          <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 space-y-3">
+            <h4 class="text-base sm:text-lg font-black text-sky-900">🖼️ 河流轉彎互動圖（點選「凹岸」和「凸岸」看看發生什麼事！）</h4>
+            <svg viewBox="0 0 680 230" class="w-full h-auto rounded-2xl bg-emerald-100 border-2 border-sky-200">
+              <!-- 彎曲河流 -->
+              <path d="M20 60 Q260 20 340 120 Q420 210 660 170" fill="none" stroke="#38BDF8" stroke-width="64" stroke-linecap="round"/>
+              <!-- 凹岸熱點 -->
+              <g class="svg-hotspot" onclick="showSvgInfo('🌊 外側「凹岸」：水流急 → 侵蝕！', '河流轉彎時水流往外側衝，速度很快，會一直沖刷岸邊泥土，讓岸邊越來越往內凹進去！')">
+                <circle cx="385" cy="70" r="34" fill="#EF4444" opacity="0.9"/>
+                <text x="385" y="66" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">凹岸</text>
+                <text x="385" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#FEE2E2">水急侵蝕</text>
+              </g>
+              <!-- 凸岸熱點 -->
+              <g class="svg-hotspot" onclick="showSvgInfo('🏖️ 內側「凸岸」：水流慢 → 堆積！', '轉彎內側水流變慢，水搬不動泥沙，沙子就停下來堆成沙洲，讓岸邊凸出來！')">
+                <circle cx="290" cy="165" r="34" fill="#F59E0B" opacity="0.95"/>
+                <text x="290" y="161" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">凸岸</text>
+                <text x="290" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="#FEF3C7">水慢堆積</text>
+              </g>
+            </svg>
+            <div id="svg-info-box" class="bg-white border-2 border-sky-300 rounded-2xl p-3.5 text-sm text-slate-700 font-bold">
+              👆 點選圖上的紅色「凹岸」或橘色「凸岸」，看看水流怎麼改變河岸！
+            </div>
+          </div>
+        `,
+        gameItems: [
+          { q: '做土堆澆水實驗時，把土堆的坡度變「陡」，水流沖出的水溝會怎麼樣？', options: ['水溝更深、泥沙搬更遠', '水溝變淺、泥沙不動', '水會往上流'], ans: 0, clue: '坡度越陡，水流速度就越快喔！' },
+          { q: '河流轉彎處，哪一邊的水流比較慢，容易堆積泥沙形成沙洲？', options: ['內側的凸岸', '外側的凹岸', '河水正中央的天空'], ans: 0, clue: '水流慢泥沙才會停下來堆積，是內側凸岸喔！' },
+          { q: '福隆海水浴場美麗的細沙沙灘，主要是海浪的哪一種作用形成的？', options: ['海浪堆積作用', '海浪侵蝕作用', '火山噴發作用'], ans: 0, clue: '細沙是一粒一粒「堆」起來的喔！' },
+          { q: '太魯閣壯觀的峽谷，主要是立霧溪的哪一種自然力量長期作用形成的？', options: ['流水侵蝕作用', '風力吹砂作用', '動物挖掘作用'], ans: 0, clue: '溪水長年累月往下切割岩石，就是流水侵蝕！' }
+        ],
+        physicalGuide: {
+          materials: ['沙盤或大塑膠盤', '細沙土', '澆花壺或紙杯裝水', '書本（用來墊高調整坡度）'],
+          safety: '實驗後請勿把大量泥沙直接倒進洗手台水管，以免堵塞；雙手要洗乾淨！',
+          steps: [
+            '在盤子裡堆出小斜坡，先用平緩坡度倒水，觀察水溝深度。',
+            '用書本把盤子一端墊高變成「陡坡」，用同樣水量再倒一次，比較水溝深度與泥沙搬運距離！'
+          ]
+        },
+        tests: {
+          pre: [
+            { q: '澆水在沙堆上，坡度越「陡」的時候，下面哪個現象是對的？', opts: ['水流快、水溝深、泥沙搬得遠', '水流慢、水溝淺', '泥沙完全不會動', '水溝會消失'], a: 0 },
+            { q: '河流轉彎處，外側水流很急、容易把泥土沖走的地方叫做？', opts: ['凹岸（侵蝕）', '凸岸（堆積）', '三角洲', '海蝕洞'], a: 0 },
+            { q: '海浪把細沙堆積在岸邊形成沙灘，這屬於哪一種作用？', opts: ['堆積作用', '侵蝕作用', '地震作用', '風化作用'], a: 0 },
+            { q: '立霧溪長年累月沖刷切出太魯閣峽谷，主要是流水的什麼作用？', opts: ['侵蝕作用', '堆積作用', '結冰作用', '蒸發作用'], a: 0 }
+          ],
+          post: [
+            { q: '如果想要讓流水搬運泥沙的距離「變短」，應該把坡度怎麼調整？', opts: ['變得更平緩', '變得更陡峭', '倒更多熱水', '把盤子倒過來'], a: 0 },
+            { q: '河流轉彎處的「凸岸」，因為水流較慢，主要會發生什麼現象？', opts: ['泥沙堆積', '泥土被大量沖走', '變成瀑布', '海水倒灌'], a: 0 },
+            { q: '海邊岩石被海浪長期拍打挖出一個洞穴（海蝕洞），主要是海浪的？', opts: ['侵蝕作用', '堆積作用', '搬運作用', '日曬作用'], a: 0 },
+            { q: '豪大雨來臨時，山坡地為什麼容易發生土石流？', opts: ['坡度陡加上水量大，侵蝕搬運力極強', '石頭變輕飛起來', '太陽太大', '樹木長太快'], a: 0 }
+          ],
+          delayed: [
+            { q: '【跨週挑戰】河流轉彎處，「凹岸」和「凸岸」哪一邊容易發生侵蝕？', opts: ['外側凹岸（水流急）', '內側凸岸（水流慢）', '兩邊都不會', '只有下雨才凸岸'], a: 0 },
+            { q: '【跨週挑戰】土堆坡度變陡時，流水沖出的水溝會變得？', opts: ['更深且泥沙搬更遠', '更淺且泥沙搬更近', '完全不變', '變成平地'], a: 0 }
+          ]
+        }
+      },
+      T2: {
+        id: 'T2',
+        emoji: '🏞️',
+        shortTitle: '河流上中下游與鵝卵石',
+        title: 'T2：從高山到大海！石頭的奇幻旅程',
+        promptQuestion: '為什麼高山上的石頭又大又尖，到了河流中游卻變成圓滾滾的「鵝卵石」呢？',
+        thoughtChips: [
+          '上游水流最急，石頭很大又有尖尖的稜角，',
+          '中游石頭一路滾動碰撞，磨圓變成鵝卵石，',
+          '下游河道很寬、水流慢，堆積細沙變成三角洲！'
+        ],
+        keyAskChips: [
+          '為什麼中游的石頭會變成圓圓的鵝卵石？',
+          '上游、中游、下游哪一段河道最窄像 V 型？',
+          '河流出海口的「三角洲」是怎麼形成的？'
+        ],
+        aiHints: [
+          '💡 線索 1：上游像溜滑梯最陡、水最急，河谷窄窄像 V 字，石頭剛掉下來又大又尖！',
+          '💡 線索 2：石頭一路往下游滾動、互相撞擊，尖尖的角被磨掉，在中游變成圓滑的「鵝卵石」！',
+          '💡 線索 3：到了下游出海口，水流變慢，細沙和泥巴大量堆積形成「三角洲」！'
+        ],
+        textMaterial: `
+          <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3 text-slate-800 leading-relaxed text-sm sm:text-base">
+            <div class="flex items-center justify-between">
+              <h4 class="text-lg font-black text-emerald-900">📖 探險故事：小石頭的減肥變圓記</h4>
+              <button type="button" onclick="speakText('河流分成上游、中游和下游。上游地勢陡、水流急、河谷像V字型，石頭又大又尖。石頭隨著河水滾動撞擊，把尖角磨圓，到了中游就變成圓滾滾的鵝卵石。最後到了平緩寬闊的下游和出海口，只剩下細沙和泥巴堆積，形成三角洲！')"
+                class="kid-btn px-3 py-1.5 bg-white border-2 border-emerald-300 rounded-xl text-xs font-black">🔊 聽故事</button>
+            </div>
+            <p>🏔️ <strong>上游</strong>：地勢最陡、水流最急、河道窄像<strong>V 型谷</strong>，石頭剛滾落，體積大、有尖銳稜角。</p>
+            <p>🪨 <strong>中游</strong>：石頭在河水裡不斷<strong>滾動與互相碰撞</strong>，尖角磨光變成圓滑可愛的<mark class="bg-yellow-200 px-1 rounded font-bold">鵝卵石</mark>，河道開始變寬、出現曲流。</p>
+            <p>🌊 <strong>下游</strong>：地勢平坦、河道寬廣、水流緩慢，堆積大量<strong>細沙與泥土</strong>，出海口常形成<strong>三角洲</strong>。</p>
+          </div>
+        `,
+        imageSvg: `
+          <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+            <h4 class="text-base sm:text-lg font-black text-emerald-900">🖼️ 河流上中下游互動圖（點選三段河道看石頭怎麼變！）</h4>
+            <svg viewBox="0 0 680 220" class="w-full h-auto rounded-2xl bg-sky-50 border-2 border-emerald-200">
+              <path d="M0 190 L160 40 L330 130 L680 180 L680 220 L0 220 Z" fill="#D1FAE5"/>
+              <g class="svg-hotspot" onclick="showSvgInfo('🏔️ 上游：V 型谷、大尖石', '坡度最陡、水流最急！這裡的石頭體積最大，而且充滿尖尖的稜角喔！')">
+                <rect x="25" y="40" width="180" height="145" rx="18" fill="#FFF" stroke="#059669" stroke-width="3"/>
+                <polygon points="85,120 110,75 145,105 130,135 90,135" fill="#64748B"/>
+                <text x="115" y="162" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">🏔️ 上游：大尖石</text>
+              </g>
+              <g class="svg-hotspot" onclick="showSvgInfo('🪨 中游：圓滑鵝卵石', '石頭在河裡滾動、互相撞擊，把尖角都磨圓了，變成光滑的鵝卵石！')">
+                <rect x="250" y="40" width="180" height="145" rx="18" fill="#FFF" stroke="#0284C7" stroke-width="3"/>
+                <ellipse cx="320" cy="112" rx="26" ry="18" fill="#94A3B8"/>
+                <ellipse cx="365" cy="122" rx="20" ry="14" fill="#CBD5E1"/>
+                <text x="340" y="162" text-anchor="middle" font-size="14" font-weight="900" fill="#075985">🪨 中游：鵝卵石</text>
+              </g>
+              <g class="svg-hotspot" onclick="showSvgInfo('🌊 下游出海口：細沙與三角洲', '河道最寬、水流最慢，泥沙大量堆積在出海口形成三角洲！')">
+                <rect x="475" y="40" width="180" height="145" rx="18" fill="#FFF" stroke="#D97706" stroke-width="3"/>
+                <circle cx="520" cy="118" r="4" fill="#F59E0B"/><circle cx="540" cy="122" r="3" fill="#D97706"/>
+                <circle cx="565" cy="115" r="4" fill="#F59E0B"/><circle cx="590" cy="124" r="3.5" fill="#B45309"/>
+                <circle cx="610" cy="118" r="3" fill="#F59E0B"/>
+                <text x="565" y="162" text-anchor="middle" font-size="14" font-weight="900" fill="#92400E">🌊 下游：細沙三角洲</text>
+              </g>
+            </svg>
+            <div id="svg-info-box" class="bg-white border-2 border-emerald-300 rounded-2xl p-3.5 text-sm text-slate-700 font-bold">
+              👆 點選「上游」、「中游」、「下游」卡片，看看石頭如何從大尖石變細沙！
+            </div>
+          </div>
+        `,
+        gameItems: [
+          { q: '哪一段河流地勢最陡、水流最急，常看到窄窄的「V 型谷」與巨大尖石？', options: ['上游', '中游', '下游'], ans: 0, clue: '越靠近高山的地方坡度越陡喔！' },
+          { q: '中游常見圓圓光滑的「鵝卵石」，是怎麼變圓的？', options: ['滾動碰撞把尖角磨圓', '本來就長成圓形', '被魚咬圓的'], ans: 0, clue: '石頭從山上滾下來一路撞來撞去喔！' },
+          { q: '河水流進大海時速度變慢，泥沙堆積在出海口常形成什麼地形？', options: ['三角洲', 'V 型谷', '火山口'], ans: 0, clue: '形狀像三角形的沙洲喔！' },
+          { q: '從河流上游一路走到下游，河床上的石頭大小與形狀會怎麼變化？', options: ['越來越小、越來越圓', '越來越大、越來越尖', '完全不會改變'], ans: 0, clue: '越往後滾得越久，磨得越圓越小！' }
+        ],
+        physicalGuide: {
+          materials: ['幾塊方糖（或粉筆小塊）', '透明有蓋小瓶子'],
+          safety: '搖晃瓶子時請蓋緊蓋子，實驗後的粉筆灰請倒進垃圾桶並洗手！',
+          steps: [
+            '觀察方糖原本尖尖的直角（就像上游的大尖石）。',
+            '把方糖放進瓶子裡輕輕搖晃 30 秒，模擬河水搬運與石頭互撞。',
+            '打開觀察：尖角是不是變圓、瓶底是不是多了細粉（就像鵝卵石和細沙）！'
+          ]
+        },
+        tests: {
+          pre: [
+            { q: '河流「上游」的河床，最常看到哪一種石頭？', opts: ['體積大、有尖銳稜角的石頭', '圓滑的鵝卵石', '細小的泥沙', '貝殼沙'], a: 0 },
+            { q: '中游的「鵝卵石」為什麼會變得圓圓光滑的？', opts: ['隨河水滾動撞擊磨去尖角', '太陽曬圓的', '原本就圓的', '被風吹圓的'], a: 0 },
+            { q: '河流「下游」出海口因為水流慢、泥沙堆積，常形成什麼地形？', opts: ['三角洲', 'V 型谷', '瀑布', '峽谷'], a: 0 },
+            { q: '由上游到下游，石頭的變化順序是？', opts: ['大尖石 → 鵝卵石 → 細沙', '細沙 → 鵝卵石 → 大尖石', '全部都是細沙', '越下游越大顆'], a: 0 }
+          ],
+          post: [
+            { q: '如果在河邊撿到很多圓滑、拳頭大小的鵝卵石，這裡最可能是河流的？', opts: ['中游', '最陡的高山上游', '大海正中央', '沙漠'], a: 0 },
+            { q: '河流哪一段的河道最寬廣、地勢最平坦、水流最慢？', opts: ['下游', '上游', '瀑布頂端', '山谷'], a: 0 },
+            { q: '「V 型谷」主要是因為哪一段河流的水流很急、往下侵蝕形成的？', opts: ['上游', '下游', '出海口', '沙灘'], a: 0 },
+            { q: '方糖在瓶子裡搖晃後尖角變圓，這是在模擬河流的什麼現象？', opts: ['石頭滾動碰撞磨成鵝卵石', '火山噴發', '地震搖晃', '海浪堆積'], a: 0 }
+          ],
+          delayed: [
+            { q: '【跨週挑戰】石頭從上游到中游變成圓滑的「鵝卵石」，主要原因是？', opts: ['滾動互相碰撞磨掉尖角', '泡水變軟', '天生就是圓的', '陽光照射'], a: 0 },
+            { q: '【跨週挑戰】出海口泥沙堆積形成的「三角洲」位於河流的哪一段？', opts: ['下游', '上游', '高山頂', '中游瀑布'], a: 0 }
+          ]
+        }
+      },
+      T4: {
+        id: 'T4',
+        emoji: '🆘',
+        shortTitle: '土壤分層與地震防災保命',
+        title: 'T4：土壤裡的秘密 ＆ 地震保命三步驟',
+        promptQuestion: '把泥土放進水裡搖一搖靜置，哪一種東西會沉在最底層？地震正在搖晃時要先做哪三件事？',
+        thoughtChips: [
+          '土壤加水靜置後，最重的小石子粗沙沉在最底層，',
+          '輕輕的枯葉和腐植質會浮在水面上，',
+          '室內地震保命三步驟：趴下、掩護、穩住，',
+          '地震後逃生要走樓梯，絕對不能搭電梯！'
+        ],
+        keyAskChips: [
+          '土壤放進水裡靜置，從底層到水面會怎麼分層？',
+          '地震正在劇烈搖晃時，「趴下、掩護、穩住」要怎麼做？',
+          '為什麼地震後絕對不可以搭電梯？',
+          '緊急避難包裡為什麼要放「哨子」？'
+        ],
+        aiHints: [
+          '💡 線索 1：比輕重！小石子和粗沙最重所以沉在「最底層」，枯葉腐植質最輕所以浮在「水面」！',
+          '💡 線索 2：地震還在搖晃時千萬別急著衝出門！先做「1.趴下 → 2.掩護（護頭頸）→ 3.穩住（抓桌腳）」！',
+          '💡 線索 3：震後容易停電與餘震，一定要走樓梯、不搭電梯；哨子可以幫受困的人省力發出求救聲！'
+        ],
+        textMaterial: `
+          <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3 text-slate-800 leading-relaxed text-sm sm:text-base">
+            <div class="flex items-center justify-between">
+              <h4 class="text-lg font-black text-amber-900">📖 探險故事：土壤分層與防災小英雄</h4>
+              <button type="button" onclick="speakText('把土壤放進透明瓶加水搖勻靜置，最重的小石子和粗沙會沉在最底層，中間是細沙和黏土，最輕的枯葉腐植質會浮在水面上。遇到地震正在搖晃時，室內保命三步驟是趴下、掩護保護頭頸、穩住抓緊桌腳！搖晃停止後走樓梯疏散，絕對不要搭電梯，緊急避難包也要放水、乾糧、手電筒和求救哨子，每半年檢查一次！')"
+                class="kid-btn px-3 py-1.5 bg-white border-2 border-amber-300 rounded-xl text-xs font-black">🔊 聽故事</button>
+            </div>
+            <p>🪴 <strong>土壤加水靜置分層</strong>：底層是較重的<mark class="bg-yellow-200 px-1 rounded font-bold">小石子與粗沙</mark> → 中層是細沙與黏土 → 最上方浮在水面的是輕輕的<mark class="bg-yellow-200 px-1 rounded font-bold">枯葉與腐植質</mark>。</p>
+            <p>🛡️ <strong>地震保命三步驟</strong>：搖晃中不要急著跑，立刻<strong>1. 趴下 → 2. 掩護（躲桌下護住頭頸）→ 3. 穩住（雙手抓緊桌腳）</strong>。</p>
+            <p>🎒 <strong>震後疏散與避難包</strong>：停搖後走<strong>樓梯</strong>、絕不搭<strong>電梯</strong>。緊急避難包要準備水、乾糧、手電筒、<strong>哨子</strong>（受困時省力求救），每半年檢查更新！</p>
+          </div>
+        `,
+        imageSvg: `
+          <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+            <h4 class="text-base sm:text-lg font-black text-amber-900">🖼️ 土壤分層 ＆ 地震保命互動圖（點一點看重點！）</h4>
+            <svg viewBox="0 0 680 230" class="w-full h-auto rounded-2xl bg-white border-2 border-amber-200">
+              <!-- 左邊：土壤分層瓶 -->
+              <g class="svg-hotspot" onclick="showSvgInfo('🪴 土壤加水靜置分層', '重到輕排序：最底層＝小石子、粗沙；中層＝細沙、黏土；最上方浮在水面＝枯葉與腐植質！')">
+                <rect x="45" y="25" width="240" height="185" rx="20" fill="#FEFCE8" stroke="#CA8A04" stroke-width="3"/>
+                <rect x="115" y="55" width="100" height="125" rx="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/>
+                <!-- 浮水枯葉 -->
+                <rect x="118" y="68" width="94" height="14" fill="#65A30D" opacity="0.85"/>
+                <text x="165" y="79" text-anchor="middle" font-size="10" font-weight="900" fill="#FFF">浮水：枯葉腐植質</text>
+                <!-- 中層細沙 -->
+                <rect x="118" y="118" width="94" height="28" fill="#D97706" opacity="0.7"/>
+                <text x="165" y="136" text-anchor="middle" font-size="10" font-weight="900" fill="#FFF">中層：細沙黏土</text>
+                <!-- 底層小石子 -->
+                <rect x="118" y="146" width="94" height="31" rx="6" fill="#78350F"/>
+                <text x="165" y="165" text-anchor="middle" font-size="10" font-weight="900" fill="#FEF3C7">底層：小石子粗沙</text>
+                <text x="165" y="45" text-anchor="middle" font-size="14" font-weight="900" fill="#854D0E">🪴 土壤靜置分層</text>
+              </g>
+
+              <!-- 右邊：地震三步驟 -->
+              <g class="svg-hotspot" onclick="showSvgInfo('🛡️ 地震保命三步驟：趴下 → 掩護 → 穩住', '還在搖晃時千萬別邊跑邊搭電梯！立刻低姿勢趴下、躲堅固桌下保護頭頸、雙手抓緊桌腳穩住，等停搖再走樓梯逃生！')">
+                <rect x="315" y="25" width="320" height="185" rx="20" fill="#FFF1F2" stroke="#E11D48" stroke-width="3"/>
+                <text x="475" y="54" text-anchor="middle" font-size="15" font-weight="900" fill="#9F1239">🛡️ 地震室內保命三步驟</text>
+                <rect x="335" y="72" width="88" height="75" rx="14" fill="#FFE4E6" stroke="#FB7185" stroke-width="2"/>
+                <text x="379" y="102" text-anchor="middle" font-size="22">🧎</text>
+                <text x="379" y="132" text-anchor="middle" font-size="13" font-weight="900" fill="#881337">1. 趴下</text>
+                <rect x="431" y="72" width="88" height="75" rx="14" fill="#FFE4E6" stroke="#FB7185" stroke-width="2"/>
+                <text x="475" y="102" text-anchor="middle" font-size="22">🛡️<</text>
+                <text x="475" y="132" text-anchor="middle" font-size="13" font-weight="900" fill="#881337">2. 掩護</text>
+                <rect x="527" y="72" width="88" height="75" rx="14" fill="#FFE4E6" stroke="#FB7185" stroke-width="2"/>
+                <text x="571" y="102" text-anchor="middle" font-size="22">✊</text>
+                <text x="571" y="132" text-anchor="middle" font-size="13" font-weight="900" fill="#881337">3. 穩住</text>
+                <text x="475" y="182" text-anchor="middle" font-size="12" font-weight="900" fill="#BE123C">⚠️ 震後走樓梯・絕不搭電梯！</text>
+              </g>
+            </svg>
+            <div id="svg-info-box" class="bg-white border-2 border-amber-300 rounded-2xl p-3.5 text-sm text-slate-700 font-bold">
+              👆 點選左邊的「土壤分層瓶」或右邊的「地震保命三步驟」看詳細解說！
+            </div>
+          </div>
+        `,
+        gameItems: [
+          { q: '把土壤放進水裡搖勻靜置後，沉在「最底層」的是哪一種？', options: ['較重的小石子和粗沙', '枯葉與腐植質', '空氣泡泡'], ans: 0, clue: '想想石頭和枯葉丟進水裡，誰比較重會先沉下去？' },
+          { q: '教室裡突然發生大地震正在劇烈搖晃，第一步應該立刻做什麼？', options: ['趴下、掩護頭頸、抓緊桌腳穩住', '立刻衝出教室跑去搭電梯', '站在窗戶旁邊看外面'], ans: 0, clue: '還在搖晃時跑步容易跌倒或被掉落物砸傷喔！' },
+          { q: '地震搖晃停止後要疏散到一樓空曠處，應該選擇哪一種方式？', options: ['戴護頭物品走樓梯', '趕快搭電梯比較快', '躲回衣櫃裡'], ans: 0, clue: '震後可能停電或有餘震，電梯容易故障受困喔！' },
+          { q: '緊急避難包裡放「哨子」的主要用途是什麼？', options: ['受困時省力吹出響亮求救聲', '無聊時吹著玩', '用來照亮黑暗'], ans: 0, clue: '如果受困時一直大喊很快會沒體力喔！' }
+        ],
+        physicalGuide: {
+          materials: ['透明寶特瓶 1 個', '一點點花圃土壤與清水', '家庭緊急避難包檢查表'],
+          safety: '演練趴下掩護穩住時，注意避開桌腳尖銳處，保護好頭頸！',
+          steps: [
+            '把少許泥土放進寶特瓶加水搖勻，靜置 5 分鐘，觀察最底層與水面各有什麼。',
+            '實際找一張堅固桌子，完整演練一次「趴下 → 掩護 → 穩住」口訣！'
+          ]
+        },
+        tests: {
+          pre: [
+            { q: '土壤放進水裡搖勻靜置後，浮在「最上方水面」的通常是？', opts: ['枯葉與腐植質', '大石頭', '粗沙', '玻璃珠'], a: 0 },
+            { q: '地震發生正在劇烈搖晃時，室內保命三步驟是？', opts: ['趴下、掩護、穩住', '跑步、跳躍、搭電梯', '開窗、拍照、大叫', '收拾書包、鎖門'], a: 0 },
+            { q: '地震搖晃停了以後要離開高樓，下面哪個做法最安全？', opts: ['保護頭部走樓梯', '搭電梯最快', '從窗戶跳下去', '躲在冰箱裡'], a: 0 },
+            { q: '緊急避難包裡放置「哨子」的主要功用是？', opts: ['受困時節省體力發出求救聲', '當作玩具', '當作手電筒', '吹涼熱水'], a: 0 }
+          ],
+          post: [
+            { q: '土壤加水靜置後，最先沉在瓶子「最底層」的是？', opts: ['較重的小石子與粗沙', '枯葉', '腐植質', '泡沫'], a: 0 },
+            { q: '地震來時「穩住」這個動作指的是？', opts: ['雙手抓緊桌腳避免桌子滑開', '站穩在窗戶邊', '穩穩扶好電梯門', '把書本疊穩'], a: 0 },
+            { q: '關於緊急避難包，下面哪一種說法正確？', opts: ['應放水、乾糧、手電筒、哨子並每半年檢查', '放滿玩具就好', '買一次可以十年不檢查', '藏在最難拿到的儲藏室深處'], a: 0 },
+            { q: '地震後為什麼絕對不可以搭電梯？', opts: ['可能停電或餘震故障而受困', '電梯太慢', '電梯會變冷', '電梯不能載小學生'], a: 0 }
+          ],
+          delayed: [
+            { q: '【跨週挑戰】土壤加水靜置分層，最底層和最上層水面分別是什麼？', opts: ['底層小石子粗沙；水面枯葉腐植質', '底層枯葉；水面小石子', '全部混在一起', '只有清水'], a: 0 },
+            { q: '【跨週挑戰】室內地震保命三步驟口訣是？', opts: ['趴下、掩護、穩住', '站起來、搭電梯、看窗外', '關燈、睡覺、蓋被子', '跑步、大叫、拿玩具'], a: 0 }
+          ]
+        }
+      }
+    };
+
+    // 各主題對應 6 大策略的檢核重點與交錯練習方法
+    const STRATEGY_TOPIC_DATA = {
+      T3: {
+        keyPoints: [
+          { keywords: ['唭哩岸', '砂岩', '沉積', '北投'], label: '北投「唭哩岸石」是沉積岩（石英砂岩），摸起來粗粗沙沙、耐火好雕' },
+          { keywords: ['互刮', '凹痕', '硬度', '石英', '滑石'], label: '礦物互刮比硬度：出現凹痕的較軟（石英 ＞ 方解石 ＞ 滑石）' },
+          { keywords: ['花崗', '火成', '長石', '雲母', '礦物'], label: '岩石由一種或多種礦物組成（如花崗岩含長石、石英、黑雲母）' },
+          { keywords: ['大理', '變質', '高溫', '高壓'], label: '變質岩（如大理岩）由原本岩石經高溫高壓變身而成' }
+        ],
+        forgetReminders: [
+          '① 互刮比硬度時，「留下凹痕」的是較軟的那一塊，不是較硬的！',
+          '② 北投「唭哩岸石」是沉積岩中的「石英砂岩」，不是火成岩喔！'
+        ],
+        interleavePairs: [
+          { methodOpts: ['看形成方式：細沙層層堆積壓實', '看有沒有滾燙岩漿冷卻', '看有沒有高溫高壓變身'], methodAns: 0, methodClue: '再想一下，唭哩岸石摸起來粗粗沙沙的，像是沙子堆出來的還是岩漿噴出來的？', confusePair: '沉積岩（唭哩岸石）vs 火成岩（花崗岩）' },
+          { methodOpts: ['看生活用途特性：耐高溫、耐火又好雕刻', '看石頭會不會發光', '看石頭能不能浮在水上'], methodAns: 0, methodClue: '想想以前的人蓋城牆和爐灶，最需要石頭具備哪種特質？', confusePair: '唭哩岸石特性 vs 一般石頭用途' },
+          { methodOpts: ['用「互刮法則」：有凹痕＝較軟、沒凹痕＝較硬', '看顏色深淺決定硬度', '比哪一塊比較重'], methodAns: 0, methodClue: '比硬度不能看顏色或重量，要看互刮後誰受傷（出現凹痕）喔！', confusePair: '硬度比較（有凹痕較軟 vs 較硬）' },
+          { methodOpts: ['觀察岩石組成：不同顏色顆粒代表不同礦物', '看石頭形狀是不是圓的', '看石頭聞起來的味道'], methodAns: 0, methodClue: '花崗岩有黑、白、粉紅三種顆粒，想想它們是什麼組成的？', confusePair: '岩石 vs 礦物的包含關係' }
+        ]
+      },
+      T1: {
+        keyPoints: [
+          { keywords: ['陡坡', '緩坡', '深', '遠', '快'], label: '陡坡水流快、侵蝕強、水溝深且泥沙搬得遠' },
+          { keywords: ['凹岸', '凸岸', '侵蝕', '堆積'], label: '河流轉彎處：外側「凹岸」水急侵蝕、內側「凸岸」水慢堆積' },
+          { keywords: ['海蝕', '海積', '沙灘', '海浪'], label: '海浪作用：侵蝕形成海蝕洞，堆積形成沙灘' }
+        ],
+        forgetReminders: [
+          '① 河流轉彎是「凹岸侵蝕、凸岸堆積」，別搞反囉！',
+          '② 陡坡不只是水溝深，泥沙也會被水搬運得「更遠」！'
+        ],
+        interleavePairs: [
+          { methodOpts: ['比較坡度與流速：坡度越陡 → 水流越快 → 侵蝕越強', '看水流顏色深不深', '看沙子是不是乾的'], methodAns: 0, methodClue: '想想溜滑梯越陡滑越快，水流在陡坡的速度會怎麼變？', confusePair: '陡坡 vs 緩坡' },
+          { methodOpts: ['分辨曲流內外側：外側凹岸水急侵蝕、內側凸岸水慢堆積', '看哪一邊離海邊近', '看哪一邊樹多'], methodAns: 0, methodClue: '泥沙要停下來堆積，需要水流快還是水流慢的那一岸呢？', confusePair: '凹岸（侵蝕）vs 凸岸（堆積）' },
+          { methodOpts: ['分辨海浪作用：沖走岩石是海蝕、堆出沙子是海積', '看海水鹹不鹹', '看有沒有貝殼'], methodAns: 0, methodClue: '福隆沙灘是一粒粒細沙「堆」出來的，還是把岩石「挖」出來的？', confusePair: '海蝕地形 vs 海積地形' },
+          { methodOpts: ['辨識主要力量：溪水長期沖刷屬於流水侵蝕', '看有沒有火山噴發', '看有沒有強風'], methodAns: 0, methodClue: '題目提到「立霧溪」，溪水屬於哪一種自然力量？', confusePair: '流水作用 vs 風力作用' }
+        ]
+      },
+      T2: {
+        keyPoints: [
+          { keywords: ['上游', '尖', '稜角', 'V', '急'], label: '上游：地勢陡、水流急、V型谷、多巨大尖石' },
+          { keywords: ['中游', '鵝卵石', '圓', '滾動', '撞擊'], label: '中游：石頭滾動撞擊磨圓成「鵝卵石」' },
+          { keywords: ['下游', '細沙', '泥', '三角洲', '寬'], label: '下游：河道寬水流慢，堆積泥沙形成出海口「三角洲」' }
+        ],
+        forgetReminders: [
+          '① 鵝卵石變圓是因為「滾動碰撞磨去尖角」，不是本來就圓的！',
+          '② 「V 型谷」在上游，「三角洲」在下游出海口！'
+        ],
+        interleavePairs: [
+          { methodOpts: ['看坡度與河谷：最陡、水最急、窄窄像 V 字 → 上游', '看有沒有沙灘 → 上游', '看水有多寬 → 上游'], methodAns: 0, methodClue: 'V 型谷是被急流往下切出來的，哪一段水流最急？', confusePair: '上游（V型谷）vs 下游（三角洲）' },
+          { methodOpts: ['看石頭形狀：尖角磨圓變成鵝卵石 → 中游', '看石頭越大越尖 → 中游', '看只剩泥巴 → 中游'], methodAns: 0, methodClue: '石頭已經磨圓了，但還沒碎成細沙，這是在哪一段？', confusePair: '上游尖石 vs 中游鵝卵石' },
+          { methodOpts: ['看堆積位置：出海口水流變慢泥沙堆積 → 三角洲', '看高山頂端 → 三角洲', '看火山口 → 三角洲'], methodAns: 0, methodClue: '河水流進大海時速度變慢，泥沙會在哪裡堆成三角形？', confusePair: '曲流 vs 三角洲' },
+          { methodOpts: ['追蹤搬運磨損：越往下游石頭越圓、體積越小', '越往下游石頭越大越尖', '石頭都不會變'], methodAns: 0, methodClue: '石頭一路從高山滾到海邊一直碰撞，會變大還是變小？', confusePair: '上中下游石頭變化順序' }
+        ]
+      },
+      T4: {
+        keyPoints: [
+          { keywords: ['石子', '粗沙', '底層', '腐植質', '浮', '枯葉'], label: '土壤分層：底層重的小石子粗沙、水面浮輕的枯葉腐植質' },
+          { keywords: ['趴下', '掩護', '穩住', '頭頸'], label: '地震保命三步驟：1.趴下 → 2.掩護 → 3.穩住' },
+          { keywords: ['電梯', '樓梯', '避難包', '哨子'], label: '震後走樓梯不搭電梯；避難包放水、乾糧、手電筒、哨子' }
+        ],
+        forgetReminders: [
+          '① 土壤分層：重的石子沉在「最底層」，輕的枯葉浮在「水面」！',
+          '② 地震搖晃中別馬上衝出門，也絕對不可搭電梯！'
+        ],
+        interleavePairs: [
+          { methodOpts: ['用「輕重沉浮」判斷：越重沉最底、越輕浮水面', '用顏色判斷', '看誰先倒進去'], methodAns: 0, methodClue: '把石頭和枯葉丟進水裡，哪一個比較重會沉到瓶底？', confusePair: '土壤分層順序' },
+          { methodOpts: ['判斷「搖晃中」原則：先保護頭頸（趴下掩護穩住）', '跑越快越好', '看窗外'], methodAns: 0, methodClue: '還在劇烈搖晃時，邊跑容易跌倒被砸傷，應該先做什麼？', confusePair: '搖晃中 vs 停搖後行動' },
+          { methodOpts: ['判斷震後安全：避免停電受困，一定要走樓梯', '選最快的機器', '留在原地'], methodAns: 0, methodClue: '大地震常伴隨停電和餘震，搭哪一種工具最容易被關在裡面？', confusePair: '走樓梯 vs 搭電梯' },
+          { methodOpts: ['判斷求救功用：受困時省力發出響亮求救聲', '當玩具', '照亮黑暗'], methodAns: 0, clue: '大喊很快沒力氣，什麼工具最省力又大聲？', methodClue: '如果被困住，一直大喊很快沒體力，什麼工具最省力又大聲？', confusePair: '哨子 vs 手電筒用途' }
+        ]
+      }
+    };
+
+    const DETECTIVE_CASES = {
+      T3: [
+        { label: '誤把「有凹痕」當作比較硬', text: '我寫這題：「石英和方解石互刮，方解石出現凹痕，哪一個比較硬？」我選了方解石，因為它有痕跡代表它比較厲害！' },
+        { label: '誤把「北投唭哩岸石」當成火成岩', text: '我以為北投的唭哩岸石是火山岩漿冷卻形成的火成岩，因為北投有溫泉和火山！' }
+      ],
+      T1: [
+        { label: '把河流「凹岸」與「凸岸」搞反', text: '我以為河流轉彎時，外側的凹岸水流比較慢，所以泥沙都會堆積在凹岸！' },
+        { label: '誤以為陡坡搬運距離比較短', text: '我覺得坡度越陡，水流太快石頭會卡住，所以泥沙搬運的距離應該比較短！' }
+      ],
+      T2: [
+        { label: '誤以為鵝卵石天生就是圓的', text: '我覺得中游的鵝卵石本來從山上滾下來之前就是圓圓光滑的，跟水流撞擊沒關係！' },
+        { label: '把「V型谷」和「三角洲」位置搞混', text: '我寫說河流出海口會有尖尖的 V 型谷，高山上游會有寬寬的三角洲！' }
+      ],
+      T4: [
+        { label: '把土壤分層輕重順序記反', text: '我覺得土壤加水靜置後，枯葉和腐植質會沉在最底層，小石子會浮在水面上！' },
+        { label: '地震搖晃時想立刻搭電梯逃生', text: '地震來了我想趕快跑出教室搭電梯到一樓，因為電梯比走樓梯快多了！' }
+      ]
+    };
+
+    const FEYNMAN_STARTERS = {
+      T3: ['北投的「唭哩岸石」是什麼石頭？為什麼以前拿來蓋城牆？', '怎麼用「兩塊石頭互刮」來比誰比較硬？', '花崗岩和礦物有什麼關係？'],
+      T1: ['為什麼坡度越陡，水流沖出來的水溝越深？', '河流轉彎處的「凹岸」和「凸岸」有什麼不一樣？', '海蝕地形和海積沙灘怎麼分辨？'],
+      T2: ['為什麼中游的石頭會變成圓圓的「鵝卵石」？', '河流的上游、中游、下游石頭大小怎麼變？', '出海口的「三角洲」是怎麼形成的？'],
+      T4: ['把泥土放進水裡搖一搖靜置，會分成哪幾層？', '地震正在搖晃時，保命三步驟「趴下、掩護、穩住」要怎麼做？', '為什麼緊急避難包裡要放「哨子」？']
+    };
+
+    // =========================================================================
+    // 5. 學習工作階段狀態（Session）與六大招式練功房狀態（HubState）
+    // =========================================================================
+    function createEmptySession() {
+      return {
+        step: 1,
+        cycle: '循環 1',
+        topicId: 'T3',
+        modeId: 'image_ai',
+        startTime: null,
+        durationSec: 0,
+        preAnswers: {},
+        preConfidence: {},
+        preMetacog: null,
+        preScore: null,
+        initialThought: '',
+        aiStrategy: 'retrieval',
+        aiHintsUnlocked: 0,
+        aiChatLog: [],
+        aiLoading: false,
+        gameMethodAnswers: {},
+        gameAnswers: {},
+        gameScore: 0,
+        physicalNote: '',
+        revisedThought: '',
+        reflection: '',
+        postAnswers: {},
+        postConfidence: {},
+        postMetacog: null,
+        postScore: null,
+        motivation: [5, 5, 5, 5, 5],
+        savedRecordId: null,
+        syncStatus: ''
+      };
+    }
+
+    let session = createEmptySession();
+
+    const hubState = {
+      active: false,
+      strategyId: 'retrieval',
+      topicId: 'T3',
+      completed: {},
+      loading: false,
+      retrievalInput: '',
+      retrievalFeedback: '',
+      feynmanChat: [],
+      spacedState: null,
+      interleaveItems: [],
+      interleaveMethodPick: {},
+      interleaveAnsPick: {},
+      metaAnswers: {},
+      metaConf: {},
+      metaResult: null,
+      metaBlindspotNote: '',
+      detectiveChat: []
+    };
+
+    // =========================================================================
+    // 6. 工具函式：語音朗讀、中文語音輸入、Toast、Modal、防 XSS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.getElementById('toast-msg');
+      const colorMap = { info: 'bg-slate-800', success: 'bg-emerald-600', warn: 'bg-amber-600', error: 'bg-rose-600' };
+      el.className = `px-5 py-3 rounded-2xl shadow-xl font-black text-sm text-white ${colorMap[type] || colorMap.info}`;
+      el.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0', 'translate-y-4'), 2800);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('這個瀏覽器不支援語音朗讀喔！', 'warn');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-TW';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    function startVoiceInput(targetId, btnId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('此瀏覽器不支援語音輸入，請改用 Chrome 或點選「句子積木」喔！', 'warn');
+        return;
+      }
+      const btn = document.getElementById(btnId);
+      const target = document.getElementById(targetId);
+      const rec = new SR();
+      rec.lang = 'zh-TW';
+      rec.interimResults = false;
+      if (btn) btn.classList.add('pulse-mic');
+      showToast('🎤 請開始說話，說完會自動變成文字！', 'info');
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        if (target) {
+          target.value = (target.value ? target.value + ' ' : '') + transcript;
+          target.dispatchEvent(new Event('input'));
+        }
+        showToast('✅ 語音輸入完成！', 'success');
+      };
+      rec.onerror = () => showToast('沒有聽到聲音，請再試一次或改點句子積木！', 'warn');
+      rec.onend = () => { if (btn) btn.classList.remove('pulse-mic'); };
+      rec.start();
+    }
+
+    function showSvgInfo(title, desc) {
+      const box = document.getElementById('svg-info-box');
+      if (box) {
+        box.innerHTML = `
+          <div class="flex items-start justify-between gap-2 fade-in">
+            <div><strong class="text-orange-700">${escapeHtml(title)}：</strong>${escapeHtml(desc)}</div>
+            <button type="button" onclick="speakText('${escapeAttr(title + '，' + desc)}')" class="shrink-0 text-lg" title="朗讀">🔊</button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. 頂部分頁切換 ＆ 「六大招式」下拉式選單處理
+    // =========================================================================
+    function handleNavStrategyChange(val) {
+      if (!val) return;
+      if (val === 'map') {
+        openStrategyMapModal();
+        const sel = document.getElementById('nav-strategy-select');
+        if (sel) sel.value = hubState.active ? hubState.strategyId : '';
+        return;
+      }
+      openStrategyHub(val);
+    }
+
+    function switchMainTab(tab) {
+      ['learn', 'dashboard', 'setup'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (btn) {
+          if (id === tab) {
+            btn.className = 'kid-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all bg-gradient-to-r from-rose-400 to-orange-400 text-white shadow-md';
+          } else {
+            btn.className = 'kid-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all text-slate-700 hover:bg-rose-100/70';
+          }
+        }
+      });
+      const sel = document.getElementById('nav-strategy-select');
+      if (sel) {
+        sel.value = '';
+        sel.classList.remove('bg-violet-600', 'text-white', 'border-violet-700');
+        sel.classList.add('bg-violet-100', 'text-violet-900', 'border-violet-300');
+      }
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'setup') renderSetupTab();
+    }
+
+    function openStrategyHub(stratId = 'retrieval') {
+      hubState.active = true;
+      hubState.strategyId = stratId;
+      document.querySelector('main').classList.add('hidden');
+      document.getElementById('view-strategies').classList.remove('hidden');
+
+      ['learn', 'dashboard', 'setup'].forEach(id => {
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (btn) btn.className = 'kid-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all text-slate-700 hover:bg-rose-100/70';
+      });
+      const sel = document.getElementById('nav-strategy-select');
+      if (sel) {
+        sel.value = stratId;
+        sel.classList.remove('bg-violet-100', 'text-violet-900', 'border-violet-300');
+        sel.classList.add('bg-violet-600', 'text-white', 'border-violet-700');
+      }
+
+      if (hubState.interleaveItems.length === 0) initHubInterleaving();
+      if (!hubState.spacedState) initHubSpacedState();
+      renderStrategyHub();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeStrategyHub() {
+      hubState.active = false;
+      document.getElementById('view-strategies').classList.add('hidden');
+      document.querySelector('main').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. 7 步驟探險流程渲染（保留原有架構＋融入 4 種國小自主學習模式與 6 大招式）
+    // =========================================================================
+    const STEP_LABELS = [
+      '1. 選模式', '2. 暖身前測', '3. 先想想', '4. 探險學習', '5. 想法升級', '6. 實力後測', '7. 領獎章'
+    ];
+
+    function startSessionTimer() {
+      if (!session.startTime) session.startTime = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        session.durationSec = Math.floor((Date.now() - session.startTime) / 1000);
+      }, 1000);
+    }
+
+    function stopSessionTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function goToStep(n) {
+      session.step = n;
+      renderProgressBar();
+      renderStepContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProgressBar() {
+      const bar = document.getElementById('step-progress-bar');
+      bar.innerHTML = `
+        <div class="flex items-center justify-between min-w-[540px] gap-1">
+          ${STEP_LABELS.map((label, idx) => {
+            const s = idx + 1;
+            const active = session.step === s;
+            const done = session.step > s;
+            return `
+              <div class="flex-1 flex flex-col items-center gap-1">
+                <div class="w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-black transition-all ${active ? 'bg-gradient-to-br from-rose-400 to-orange-400 text-white shadow-md scale-110 ring-4 ring-rose-200' : (done ? 'bg-emerald-400 text-white shadow-sm' : 'bg-amber-100/80 text-amber-700')}">
+                  ${done ? '★' : s}
+                </div>
+                <span class="text-[11px] font-black ${active ? 'text-rose-600' : (done ? 'text-emerald-700' : 'text-slate-400')}">${label}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const box = document.getElementById('step-content');
+      const topic = TOPICS[session.topicId];
+      const mode = MODES[session.modeId];
+
+      if (session.step === 1) {
+        box.innerHTML = `
+          <div class="space-y-6">
+            <!-- 可愛探險歡迎貼紙橫幅 -->
+            <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-sky-50 border-2 border-rose-200 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="text-4xl">🎒</div>
+                <div>
+                  <span class="px-3 py-0.5 bg-rose-200/80 text-rose-900 rounded-full text-xs font-black">第 1 步・探險出發站</span>
+                  <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">嗨！選一個喜歡的學習模式開始吧 ✨</h2>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl border-2 border-rose-200 shadow-sm">
+                <span class="text-xs font-black text-rose-700">🐾 探險家暱稱：</span>
+                <input type="text" value="${escapeHtml(settings.studentName)}"
+                  oninput="settings.studentName = this.value; localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));"
+                  class="w-28 sm:w-36 px-2.5 py-1 rounded-xl border-2 border-amber-200 bg-amber-50/50 text-sm font-black text-slate-800 focus:outline-none focus:border-rose-400" />
+              </div>
+            </div>
+
+            <!-- 4 種適合國小生的自主學習模式 -->
+            <div class="space-y-2.5">
+              <div class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                <span>🌈</span><span>一、選擇自主學習模式（4 種專為國小生設計的探險玩法）：</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${Object.values(MODES).map(m => {
+                  const sel = session.modeId === m.id;
+                  return `
+                    <button type="button" onclick="session.modeId='${m.id}'; renderStepContent();"
+                      class="kid-btn text-left p-4 rounded-3xl border-3 transition ${sel ? 'border-rose-400 bg-gradient-to-br from-rose-50 to-amber-50 shadow-md ring-2 ring-rose-200' : 'border-amber-200/80 bg-white hover:border-rose-300'}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-lg font-black text-slate-800">${m.icon} ${m.name}</span>
+                        ${sel ? '<span class="px-3 py-0.5 bg-gradient-to-r from-rose-400 to-orange-400 text-white text-xs font-black rounded-full shadow-sm">💖 已選擇</span>' : ''}
+                      </div>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${m.desc}</p>
+                      <div class="mt-2.5 inline-block px-3 py-1 rounded-full text-[11px] font-black border ${m.badge}">${m.strategiesTag}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 4 個自然主題 -->
+            <div class="space-y-2.5">
+              <div class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                <span>🧭</span><span>二、選擇探險主題（推薦先玩含北投唭哩岸石的岩石單元！）：</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Object.values(TOPICS).map(t => {
+                  const sel = session.topicId === t.id;
+                  return `
+                    <button type="button" onclick="session.topicId='${t.id}'; renderStepContent();"
+                      class="kid-btn text-left p-3.5 rounded-3xl border-2 transition flex items-center gap-3 ${sel ? 'border-emerald-400 bg-emerald-50/90 font-black shadow-sm ring-2 ring-emerald-200' : 'border-slate-200 bg-white hover:border-emerald-300'}">
+                      <span class="w-11 h-11 rounded-2xl bg-white border border-amber-200 flex items-center justify-center text-2xl shadow-sm shrink-0">${t.emoji}</span>
+                      <div>
+                        <div class="text-sm font-black text-slate-800">${t.shortTitle}</div>
+                        <div class="text-[11px] font-bold text-slate-500">${t.id === 'T3' ? '⭐ 含北投本土唭哩岸石圖鑑' : '六上自然 CH3 探險單元'}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="startSessionTimer(); goToStep(2);" class="kid-btn px-7 py-3.5 bg-gradient-to-r from-rose-400 via-orange-400 to-amber-400 hover:from-rose-500 hover:to-orange-500 text-white rounded-full text-base font-black shadow-lg">
+                🚀 出發！進入第 2 步「暖身前測（4題）」 →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (session.step === 2) {
+        box.innerHTML = renderQuizStep('pre', '第 2 步・暖身前測（共 4 題）', '先測測看自己本來知道多少，答錯完全沒關係喔！');
+        return;
+      }
+
+      if (session.step === 3) {
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="px-3 py-1 bg-sky-100 text-sky-800 rounded-full text-xs font-black">第 3 步・先想再問（策略 1：提取回憶）</span>
+              <h2 class="text-2xl font-black text-slate-800 mt-1">🧠 還沒看教材前，先說說看你記得什麼？</h2>
+              <p class="text-sm sm:text-base font-bold text-orange-700 mt-1.5 bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-200">
+                ❓ 思考題：${topic.promptQuestion}
+                <button type="button" onclick="speakText('${escapeAttr(topic.promptQuestion)}')" class="ml-2">🔊</button>
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-slate-600">🏷️ 免打字小幫手：點選句子積木拼出想法，或按紅色麥克風用說的！</span>
+                <button type="button" id="mic-btn-step3" onclick="startVoiceInput('input-initial-thought', 'mic-btn-step3')"
+                  class="kid-btn px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs sm:text-sm font-black shadow">
+                  🎤 語音輸入想法
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${topic.thoughtChips.map(c => `
+                  <button type="button" onclick="appendInitialThought('${escapeAttr(c)}')"
+                    class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 rounded-xl text-xs font-bold">
+                    ➕ ${c}
+                  </button>
+                `).join('')}
+              </div>
+              <textarea id="input-initial-thought" rows="4" oninput="session.initialThought = this.value"
+                placeholder="寫下或說出你現在的想法（至少 5 個字即可解鎖教材與 AI 老師）..."
+                class="w-full p-4 rounded-2xl border-2 border-sky-300 bg-sky-50/30 text-base focus:outline-none focus:border-orange-400">${escapeHtml(session.initialThought)}</textarea>
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="goToStep(2)" class="kid-btn px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-2xl text-sm font-black">← 上一步</button>
+              <button onclick="unlockLearningMode()" class="kid-btn px-7 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-base font-black shadow-md">
+                解鎖「${mode.icon} ${mode.name}」 →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (session.step === 4) {
+        box.innerHTML = renderModeLearningStep(topic, mode);
+        return;
+      }
+
+      if (session.step === 5) {
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-black">第 5 步・想法升級（後設認知反思）</span>
+              <h2 class="text-2xl font-black text-slate-800 mt-1">✨ 學完之後，把原本的想法升級吧！</h2>
+            </div>
+
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-sm">
+              <div class="font-black text-slate-500 text-xs mb-1">📌 你剛才第 3 步原本的想法：</div>
+              <div class="text-slate-800 font-bold">${escapeHtml(session.initialThought)}</div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-sm font-black text-slate-800">1. 現在我懂的新重點（可按麥克風用說的）：</label>
+                <button type="button" id="mic-btn-rev" onclick="startVoiceInput('input-revised', 'mic-btn-rev')"
+                  class="kid-btn px-3.5 py-1.5 bg-rose-500 text-white rounded-xl text-xs font-black">🎤 語音輸入</button>
+              </div>
+              <textarea id="input-revised" rows="3" oninput="session.revisedThought = this.value"
+                placeholder="例如：我本來以為有凹痕比較硬，現在知道有凹痕其實比較軟，而且北投唭哩岸石是沉積岩！"
+                class="w-full p-3.5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/30 text-base focus:outline-none">${escapeHtml(session.revisedThought)}</textarea>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-black text-slate-800">2. 哪一個學習招式或模式最幫到我？（點一下就能選）</label>
+              <div class="flex flex-wrap gap-2">
+                {chips}
+              </div>
+              <input id="input-reflection" type="text" value="${escapeHtml(session.reflection)}" oninput="session.reflection = this.value"
+                placeholder="例如：看北投唭哩岸石的圖鑑和教二年級小朋友讓我記超牢！"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-amber-300 bg-white text-sm focus:outline-none" />
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="goToStep(4)" class="kid-btn px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-2xl text-sm font-black">← 回去再看教材</button>
+              <button onclick="goToStep(6)" class="kid-btn px-7 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-base font-black shadow-md">
+                準備好了！進入「實力後測」 →
+              </button>
+            </div>
+          </div>
+        `.replace('{chips}', [
+          '🧠 提取回憶幫我發現漏掉的重點',
+          '🧒 教二年級小朋友讓我講得更清楚',
+          '🖼️ 看北投唭哩岸石互動圖鑑超好懂',
+          '🔀 先選判斷方法再答題不容易搞混',
+          '🕵️ 錯題偵探幫我找到想反的地方'
+        ].map(r => `<button type="button" onclick="session.reflection='${escapeAttr(r)}'; renderStepContent();" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl text-xs font-bold text-amber-900">➕ ${r}</button>`).join(''));
+        return;
+      }
+
+      if (session.step === 6) {
+        const questions = topic.tests.post;
+        const motLabels = [
+          '1. 我覺得今天的學習模式很好玩',
+          '2. 我更聽懂這個自然主題的重點了',
+          '3. 先自己想過再學，讓我記得更牢',
+          '4. 下次還想用這個系統挑戰別的單元',
+          '5. 我有信心把今天學的教給別人聽'
+        ];
+        box.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-black">第 6 步・實力後測（共 4 題）</span>
+              <h2 class="text-2xl font-black text-slate-800 mt-1">${topic.emoji} 驗收你的探險成果！</h2>
+              <p class="text-sm text-slate-500 mt-1">別忘了每題作答前先點選「🎯 把握程度」，核對後設認知對照表喔！</p>
+            </div>
+
+            <div class="space-y-4">
+              ${questions.map((item, idx) => {
+                const conf = session.postConfidence[idx] || '';
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-sky-50/40 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="text-base sm:text-lg font-black text-slate-800">${idx + 1}. ${item.q}</div>
+                      <button type="button" onclick="speakText('${escapeAttr(item.q)}')" class="shrink-0 w-9 h-9 rounded-full bg-white border-2 border-sky-200 flex items-center justify-center">🔊</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 bg-indigo-50/80 px-3 py-2 rounded-xl border border-indigo-200">
+                      <span class="text-xs font-black text-indigo-900">🎯 作答前把握程度：</span>
+                      ${[
+                        { k: 'high', label: '😎 很有把握', cls: 'bg-emerald-500 text-white border-emerald-600' },
+                        { k: 'medium', label: '🤔 不太確定', cls: 'bg-amber-500 text-white border-amber-600' },
+                        { k: 'guess', label: '🎲 用猜的', cls: 'bg-slate-600 text-white border-slate-700' }
+                      ].map(c => `
+                        <button type="button" onclick="selectQuizConfidence('post', ${idx}, '${c.k}')"
+                          class="kid-btn px-2.5 py-1 rounded-lg text-xs font-black border transition ${conf === c.k ? c.cls + ' shadow' : 'bg-white text-slate-700 border-slate-300'}">
+                          ${c.label}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${item.opts.map((opt, oIdx) => {
+                        const checked = session.postAnswers[idx] === oIdx;
+                        return `
+                          <label class="kid-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${checked ? 'bg-emerald-500 border-emerald-600 text-white font-black shadow' : 'bg-white border-slate-200 hover:border-emerald-300 text-slate-700 font-bold'}">
+                            <input type="radio" name="post_q_${idx}" value="${oIdx}" ${checked ? 'checked' : ''} onchange="selectQuizOption('post', ${idx}, ${oIdx})" class="hidden" />
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-black shrink-0 ${checked ? 'bg-white text-emerald-600' : 'bg-slate-100 text-slate-600'}">${String.fromCharCode(65 + oIdx)}</span>
+                            <span class="text-sm sm:text-base">${opt}</span>
+                          </label>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 5 顆星學習動機評分 -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+              <div class="font-black text-amber-900">⭐ 幫今天的探險打分數（1～5 顆星）：</div>
+              ${motLabels.map((lbl, mIdx) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2 rounded-xl border border-amber-100">
+                  <span class="text-xs sm:text-sm font-bold text-slate-700">${lbl}</span>
+                  <div class="flex gap-1">
+                    ${[1, 2, 3, 4, 5].map(star => `
+                      <button type="button" onclick="session.motivation[${mIdx}]=${star}; renderStepContent();"
+                        class="text-xl transition ${session.motivation[mIdx] >= star ? 'text-amber-400 scale-110' : 'text-slate-300'}">★</button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="submitPostAndSave()" class="kid-btn px-7 py-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-base font-black shadow-md">
+                🏆 交卷存檔並同步 Google 試算表 →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (session.step === 7) {
+        const gain = session.postScore - session.preScore;
+        box.innerHTML = `
+          <div class="text-center space-y-5 py-2">
+            <div class="text-6xl">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">恭喜 ${escapeHtml(settings.studentName)} 完成探險！</h2>
+            <p class="text-sm font-bold text-slate-600">${mode.icon} ${mode.name} ｜ ${topic.emoji} ${topic.shortTitle}</p>
+
+            <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+              <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+                <div class="text-xs font-black text-sky-700">暖身前測</div>
+                <div class="text-2xl font-black text-sky-900">${session.preScore} 分</div>
+              </div>
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                <div class="text-xs font-black text-emerald-700">實力後測</div>
+                <div class="text-2xl font-black text-emerald-900">${session.postScore} 分</div>
+              </div>
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+                <div class="text-xs font-black text-amber-800">進步幅度</div>
+                <div class="text-2xl font-black text-orange-600">${gain >= 0 ? '+' : ''}${gain} 分</div>
+              </div>
+            </div>
+
+            ${renderMetacogTableHtml(session.postMetacog)}
+
+            <div class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3 max-w-lg mx-auto">
+              ${escapeHtml(session.syncStatus)}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="session = createEmptySession(); goToStep(1);" class="kid-btn px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-sm font-black shadow">
+                🔄 挑戰另一種模式／主題
+              </button>
+              <button onclick="switchMainTab('dashboard')" class="kid-btn px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black shadow">
+                📊 查看成長儀表板
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. 前測 / 後測設認知對照表與第 4 步四模式核心渲染
+    // =========================================================================
+    function renderQuizStep(type, title, subtitle) {
+      const topic = TOPICS[session.topicId];
+      const questions = topic.tests[type];
+      const answers = type === 'pre' ? session.preAnswers : session.postAnswers;
+      const confidences = type === 'pre' ? session.preConfidence : session.postConfidence;
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black mb-1">${title}</span>
+            <h2 class="text-2xl font-black text-slate-800">${topic.emoji} ${topic.shortTitle}</h2>
+            <p class="text-sm text-slate-500 mt-1">${subtitle} <strong class="text-indigo-700">（融入招式 5・後設認知：每題先點選把握程度！）</strong></p>
+          </div>
+          <div class="space-y-4">
+            ${questions.map((item, idx) => {
+              const conf = confidences[idx] || '';
+              return `
+                <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-amber-50/40 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="text-base sm:text-lg font-black text-slate-800">${idx + 1}. ${item.q}</div>
+                    <button type="button" onclick="speakText('${escapeAttr(item.q)}')" class="shrink-0 w-9 h-9 rounded-full bg-white border-2 border-amber-200 flex items-center justify-center hover:bg-amber-100">🔊</button>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 bg-indigo-50/80 px-3 py-2 rounded-xl border border-indigo-200">
+                    <span class="text-xs font-black text-indigo-900">🎯 作答前我有多有把握？</span>
+                    ${[
+                      { k: 'high', label: '😎 很有把握', cls: 'bg-emerald-500 text-white border-emerald-600' },
+                      { k: 'medium', label: '🤔 不太確定', cls: 'bg-amber-500 text-white border-amber-600' },
+                      { k: 'guess', label: '🎲 用猜的', cls: 'bg-slate-600 text-white border-slate-700' }
+                    ].map(c => `
+                      <button type="button" onclick="selectQuizConfidence('${type}', ${idx}, '${c.k}')"
+                        class="kid-btn px-2.5 py-1 rounded-lg text-xs font-black border transition ${conf === c.k ? c.cls + ' shadow' : 'bg-white text-slate-700 border-slate-300'}">
+                        ${c.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${item.opts.map((opt, oIdx) => {
+                      const checked = answers[idx] === oIdx;
+                      return `
+                        <label class="kid-btn flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${checked ? 'bg-orange-500 border-orange-600 text-white font-black shadow' : 'bg-white border-slate-200 hover:border-orange-300 text-slate-700 font-bold'}">
+                          <input type="radio" name="${type}_q_${idx}" value="${oIdx}" ${checked ? 'checked' : ''} onchange="selectQuizOption('${type}', ${idx}, ${oIdx})" class="hidden" />
+                          <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-black shrink-0 ${checked ? 'bg-white text-orange-600' : 'bg-slate-100 text-slate-600'}">${String.fromCharCode(65 + oIdx)}</span>
+                          <span class="text-sm sm:text-base">${opt}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex justify-end pt-2">
+            <button onclick="submitPreTest()" class="kid-btn px-7 py-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-base font-black shadow-md">
+              交卷！看「後設認知對照表」 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(type, qIdx, oIdx) {
+      if (type === 'pre') session.preAnswers[qIdx] = oIdx;
+      else session.postAnswers[qIdx] = oIdx;
+      renderStepContent();
+    }
+
+    function selectQuizConfidence(type, qIdx, level) {
+      if (type === 'pre') session.preConfidence[qIdx] = level;
+      else session.postConfidence[qIdx] = level;
+      renderStepContent();
+    }
+
+    function computeMetacogMatrix(qs, answers, confidences) {
+      const m = { highRight: 0, highWrong: 0, medRight: 0, medWrong: 0, guessRight: 0, guessWrong: 0, blindspots: [], wrongItems: [] };
+      qs.forEach((q, idx) => {
+        const isRight = answers[idx] === q.a;
+        const conf = confidences[idx] || 'medium';
+        if (conf === 'high') { if (isRight) m.highRight++; else { m.highWrong++; m.blindspots.push(q.q); } }
+        else if (conf === 'medium') { if (isRight) m.medRight++; else m.medWrong++; }
+        else { if (isRight) m.guessRight++; else m.guessWrong++; }
+        if (!isRight) m.wrongItems.push({ q: q.q, picked: q.opts[answers[idx]], correct: q.opts[q.a] });
+      });
+      return m;
+    }
+
+    function renderMetacogTableHtml(meta) {
+      if (!meta) return '';
+      return `
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 space-y-3 text-left">
+          <div class="font-black text-indigo-900 text-sm sm:text-base">🎯 招式 5・後設認知「把握程度 × 對錯」對照表</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm bg-white rounded-xl overflow-hidden border border-indigo-200">
+              <thead class="bg-indigo-100 text-indigo-900">
+                <tr>
+                  <th class="p-2 text-left">把握程度</th>
+                  <th class="p-2 text-center">✅ 答對</th>
+                  <th class="p-2 text-center">❌ 答錯</th>
+                  <th class="p-2 text-left">AI 學習診斷</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-indigo-100">
+                <tr>
+                  <td class="p-2 font-black">😎 很有把握</td>
+                  <td class="p-2 text-center font-black text-emerald-600">${meta.highRight} 題</td>
+                  <td class="p-2 text-center font-black ${meta.highWrong > 0 ? 'bg-rose-100 text-rose-700' : 'text-slate-400'}">${meta.highWrong} 題</td>
+                  <td class="p-2 text-xs">${meta.highWrong > 0 ? '<strong class="text-rose-700">🚨 以為會，其實不會！（首要盲點）</strong>' : '真懂了，超穩！'}</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-black">🤔 不太確定</td>
+                  <td class="p-2 text-center font-black text-sky-600">${meta.medRight} 題</td>
+                  <td class="p-2 text-center font-black text-amber-600">${meta.medWrong} 題</td>
+                  <td class="p-2 text-xs">概念還模糊，待會看教材或問 AI 就會通！</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-black">🎲 用猜的</td>
+                  <td class="p-2 text-center font-black text-amber-600">${meta.guessRight} 題</td>
+                  <td class="p-2 text-center font-black text-slate-600">${meta.guessWrong} 題</td>
+                  <td class="p-2 text-xs">${meta.guessRight > 0 ? '猜對別大意，要弄懂原因喔！' : '誠實知道不會，很棒的後設認知！'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          ${meta.blindspots.length > 0 ? `
+            <div class="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs sm:text-sm text-rose-900">
+              <strong>🚨 你「以為會、其實不會」的盲點題目：</strong>
+              <ul class="list-disc list-inside mt-1">${meta.blindspots.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function submitPreTest() {
+      const qs = TOPICS[session.topicId].tests.pre;
+      if (Object.keys(session.preAnswers).length < qs.length) {
+        showToast(`還有題目沒選喔！總共只有 ${qs.length} 題！`, 'warn');
+        return;
+      }
+      if (Object.keys(session.preConfidence).length < qs.length) {
+        showToast('請幫每一題都點選「🎯 把握程度」喔！', 'warn');
+        return;
+      }
+      let correct = 0;
+      qs.forEach((q, idx) => { if (session.preAnswers[idx] === q.a) correct++; });
+      session.preScore = Math.round((correct / qs.length) * 100);
+      session.preMetacog = computeMetacogMatrix(qs, session.preAnswers, session.preConfidence);
+
+      document.getElementById('modal-title').textContent = `🎯 暖身前測 ${session.preScore} 分｜後設認知診斷`;
+      document.getElementById('modal-body').innerHTML = `
+        ${renderMetacogTableHtml(session.preMetacog)}
+        <div class="flex justify-end pt-2">
+          <button onclick="closeModal(); goToStep(3);" class="kid-btn px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-sm font-black shadow">
+            記住盲點！進入第 3 步「先想想」 →
+          </button>
+        </div>
+      `;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function appendInitialThought(text) {
+      session.initialThought = (session.initialThought ? session.initialThought + ' ' : '') + text;
+      renderStepContent();
+    }
+
+    function unlockLearningMode() {
+      if (session.initialThought.trim().length < 5) {
+        showToast('請先點選上面的句子積木，或按麥克風說出至少 5 個字喔！', 'warn');
+        return;
+      }
+      goToStep(4);
+    }
+
+    function grabSelectedTextToAsk() {
+      const selText = window.getSelection ? window.getSelection().toString().trim() : '';
+      if (!selText) {
+        showToast('請先用滑鼠或手指反白一段文字，再點這個按鈕喔！', 'warn');
+        return;
+      }
+      const inp = document.getElementById('ai-user-q');
+      if (inp) {
+        inp.value = `老師，我不太懂這句話：「${selText}」，可以解釋給我聽嗎？`;
+        askAIHelper();
+      }
+    }
+
+    function quickAskAI(q) {
+      const inp = document.getElementById('ai-user-q');
+      if (inp) { inp.value = q; askAIHelper(); }
+    }
+
+    function unlockAIHint(level) {
+      session.aiHintsUnlocked = Math.max(session.aiHintsUnlocked, level);
+      renderStepContent();
+    }
+
+    function runRetrievalCheckNow() {
+      session.aiStrategy = 'retrieval';
+      const inp = document.getElementById('ai-user-q');
+      if (inp) {
+        inp.value = `【請幫我做提取檢核】這是我剛剛記得的重點：${session.initialThought}`;
+        askAIHelper();
+      }
+    }
+
+    function sendWrongItemToDetective(qText, pickedText) {
+      session.aiStrategy = 'detective';
+      renderStepContent();
+      setTimeout(() => {
+        const inp = document.getElementById('ai-user-q');
+        if (inp) {
+          inp.value = `【錯題偵探】我前測這題答錯：「${qText}」，我選了「${pickedText}」，請幫我找第一個想錯的地方！`;
+          askAIHelper();
+        }
+      }, 60);
+    }
+
+    function renderModeLearningStep(topic, mode) {
+      let mainBody = '';
+      const activeStrat = AI_STRATEGIES[session.aiStrategy] || AI_STRATEGIES.retrieval;
+      const stratData = STRATEGY_TOPIC_DATA[session.topicId];
+
+      if (session.modeId === 'text_ai' || session.modeId === 'image_ai') {
+        const materialHtml = session.modeId === 'text_ai'
+          ? `
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-100/80 px-4 py-2 rounded-xl">
+                <span class="text-xs sm:text-sm font-black text-amber-900">🖍️ 小撇步：反白不懂的文字，點右邊按鈕直接問 AI！</span>
+                <button type="button" onclick="grabSelectedTextToAsk()" class="kid-btn px-3 py-1.5 bg-orange-500 text-white rounded-xl text-xs font-black shadow">✂️ 反白文字問 AI</button>
+              </div>
+              ${topic.textMaterial}
+            </div>
+          `
+          : `<div>${topic.imageSvg}</div>`;
+
+        mainBody = `
+          ${materialHtml}
+
+          <!-- AI 探險老師（使用下拉式選擇切換 AI 學習招式！） -->
+          <div class="bg-sky-50 border-3 border-sky-300 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-black text-sky-900">🤖 AI 探險小老師（下拉選擇互動招式！）</h3>
+                <p class="text-xs text-sky-700 font-bold">選一個招式，再點按鈕或按「🎤 說話問」開始互動</p>
+              </div>
+              <!-- AI 招式下拉式選單 -->
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-indigo-900">🎯 切換招式：</label>
+                <select onchange="session.aiStrategy = this.value; renderStepContent();"
+                  class="px-3 py-2 rounded-xl border-2 border-indigo-300 bg-white text-indigo-900 text-xs sm:text-sm font-black focus:outline-none focus:border-indigo-500">
+                  ${Object.values(AI_STRATEGIES).map(st => `
+                    <option value="${st.id}" ${session.aiStrategy === st.id ? 'selected' : ''}>${st.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-white border-2 border-indigo-200 rounded-2xl p-3.5 text-xs sm:text-sm text-indigo-950 flex flex-wrap items-center justify-between gap-2">
+              <div><strong>✨ 目前招式【${activeStrat.short}】：</strong>${activeStrat.guide}</div>
+              ${session.aiStrategy === 'retrieval' ? `
+                <button type="button" onclick="runRetrievalCheckNow()" class="kid-btn px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-black shadow shrink-0">
+                  🧠 一鍵檢核我剛才的回憶！
+                </button>
+              ` : ''}
+            </div>
+
+            ${session.aiStrategy === 'detective' && session.preMetacog && session.preMetacog.wrongItems.length > 0 ? `
+              <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-black text-rose-900">🕵️ 點一題你前測答錯的題目，讓偵探幫你找第一個想錯的地方：</div>
+                <div class="flex flex-wrap gap-2">
+                  ${session.preMetacog.wrongItems.map(w => `
+                    <button type="button" onclick="sendWrongItemToDetective('${escapeAttr(w.q)}', '${escapeAttr(w.picked)}')"
+                      class="px-3 py-1.5 bg-white hover:bg-rose-100 text-rose-900 border border-rose-300 rounded-xl text-xs font-bold">
+                      🔎 ${escapeHtml(w.q.slice(0, 24))}...（我選：${escapeHtml(w.picked)}）
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 三層線索 -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="unlockAIHint(1)" class="kid-btn px-3.5 py-1.5 rounded-xl text-xs font-black ${session.aiHintsUnlocked >= 1 ? 'bg-sky-600 text-white' : 'bg-white border-2 border-sky-300 text-sky-800'}">💡 線索 1</button>
+              <button type="button" onclick="unlockAIHint(2)" class="kid-btn px-3.5 py-1.5 rounded-xl text-xs font-black ${session.aiHintsUnlocked >= 2 ? 'bg-sky-600 text-white' : 'bg-white border-2 border-sky-300 text-sky-800'}">🧭 線索 2</button>
+              <button type="button" onclick="unlockAIHint(3)" class="kid-btn px-3.5 py-1.5 rounded-xl text-xs font-black ${session.aiHintsUnlocked >= 3 ? 'bg-sky-600 text-white' : 'bg-white border-2 border-sky-300 text-sky-800'}">🧩 線索 3</button>
+            </div>
+            ${session.aiHintsUnlocked > 0 ? `
+              <div class="space-y-2">
+                ${[0, 1, 2].map(i => session.aiHintsUnlocked > i ? `
+                  <div class="bg-white p-3 rounded-2xl border-2 border-sky-200 text-sm text-slate-800 flex items-start justify-between gap-2">
+                    <span>${topic.aiHints[i]}</span>
+                    <button type="button" onclick="speakText('${escapeAttr(topic.aiHints[i])}')" class="shrink-0 text-lg">🔊</button>
+                  </div>
+                ` : '').join('')}
+              </div>
+            ` : ''}
+
+            <!-- 一鍵重點提問積木 -->
+            <div class="flex flex-wrap gap-2">
+              ${topic.keyAskChips.map(q => `
+                <button type="button" onclick="quickAskAI('${escapeAttr(q)}')"
+                  class="px-3 py-1.5 bg-white hover:bg-amber-100 text-sky-900 border-2 border-sky-200 rounded-xl text-xs font-bold">
+                  ❓ ${q}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- 對話輸入列 -->
+            <div class="flex flex-wrap gap-2 pt-2 border-t-2 border-sky-200">
+              <input type="text" id="ai-user-q" onkeydown="if(event.key==='Enter'){ askAIHelper(); }"
+                placeholder="${session.aiStrategy === 'feynman' ? '用二年級聽得懂的話講給小朋友聽（按麥克風用說的）...' : '點上面重點問題，或按麥克風用說的...'}"
+                class="flex-1 min-w-[190px] px-4 py-3 rounded-2xl border-2 border-sky-300 bg-white text-sm focus:outline-none focus:border-orange-400" />
+              <button type="button" id="mic-btn-ai" onclick="startVoiceInput('ai-user-q', 'mic-btn-ai')"
+                class="kid-btn px-4 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl text-sm font-black shadow">🎤 說話</button>
+              <button type="button" onclick="askAIHelper()" ${session.aiLoading ? 'disabled' : ''}
+                class="kid-btn px-5 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-2xl text-sm font-black shadow">
+                ${session.aiLoading ? '思考中...' : '送出 🚀'}
+              </button>
+            </div>
+
+            <!-- 對話紀錄 -->
+            <div id="ai-chat-list" class="space-y-2.5 max-h-64 overflow-y-auto">
+              ${session.aiChatLog.length === 0 ? `<div class="text-xs text-sky-700/80 text-center py-2">點上方「🧠 一鍵檢核回憶」或任一個重點問題，馬上開始跟 AI 互動！</div>` : ''}
+              ${session.aiChatLog.map(c => `
+                <div class="p-3.5 rounded-2xl text-sm leading-relaxed flex items-start justify-between gap-2 whitespace-pre-line ${c.role === 'user' ? 'bg-orange-500 text-white ml-8 font-bold' : 'bg-white border-2 border-sky-200 text-slate-800 mr-8'}">
+                  <div><strong>${c.role === 'user' ? '🧒 我：' : (c.stratTag || '🤖 AI 老師：')}</strong>${escapeHtml(c.text)}</div>
+                  ${c.role === 'ai' ? `<button type="button" onclick="speakText('${escapeAttr(c.text)}')" class="shrink-0 text-lg">🔊</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (session.modeId === 'game') {
+        const total = topic.gameItems.length;
+        let correctCount = 0;
+        let confusedList = [];
+        topic.gameItems.forEach((g, idx) => {
+          if (session.gameAnswers[idx] === g.ans) correctCount++;
+          const mInfo = stratData.interleavePairs[idx];
+          if (session.gameMethodAnswers[idx] !== undefined && session.gameMethodAnswers[idx] !== mInfo.methodAns) {
+            confusedList.push(mInfo.confusePair);
+          }
+        });
+        session.gameScore = Math.round((correctCount / total) * 100);
+
+        mainBody = `
+          <div class="bg-purple-50 border-3 border-purple-300 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-black text-purple-900">🎮 交錯闖關大挑戰（融入招式 4：交錯練習）</h3>
+                <p class="text-xs sm:text-sm text-purple-700">每關兩步驟：<strong>① 先選判斷方法</strong> → <strong>② 再選答案</strong>！</p>
+              </div>
+              <div class="px-4 py-2 bg-purple-600 text-white rounded-full text-sm font-black shadow">⭐ ${correctCount} / ${total} 題（${session.gameScore} 分）</div>
+            </div>
+            <div class="space-y-4">
+              ${topic.gameItems.map((g, idx) => {
+                const mInfo = stratData.interleavePairs[idx];
+                const mPick = session.gameMethodAnswers[idx];
+                const mRight = mPick === mInfo.methodAns;
+                const pick = session.gameAnswers[idx];
+                const isRight = pick === g.ans;
+                return `
+                  <div class="bg-white p-4 rounded-2xl border-2 ${pick !== undefined ? (isRight ? 'border-emerald-400' : 'border-rose-300') : 'border-purple-200'} space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="text-base font-black text-slate-800">關卡 ${idx + 1}：${g.q}</div>
+                      <button type="button" onclick="speakText('${escapeAttr(g.q)}')" class="shrink-0 text-lg">🔊</button>
+                    </div>
+                    <div class="bg-purple-50/70 p-3 rounded-xl border border-purple-200 space-y-2">
+                      <div class="text-xs font-black text-purple-900">🔀 步驟 A：這題要用哪個方法判斷？</div>
+                      <div class="flex flex-wrap gap-2">
+                        ${mInfo.methodOpts.map((mo, moIdx) => `
+                          <button type="button" onclick="session.gameMethodAnswers[${idx}]=${moIdx}; renderStepContent();"
+                            class="kid-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border ${mPick === moIdx ? (mRight ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-amber-500 text-white border-amber-600') : 'bg-white hover:bg-purple-100 text-slate-700 border-purple-200'}">
+                            ${mo}
+                          </button>
+                        `).join('')}
+                      </div>
+                      ${mPick !== undefined && !mRight ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 p-2 rounded-lg">🤔 偵探反問：${mInfo.methodClue}</div>` : ''}
+                    </div>
+                    <div class="${mRight ? '' : 'opacity-60'} space-y-2">
+                      <div class="text-xs font-black text-slate-600">🎯 步驟 B：選出正確答案！</div>
+                      <div class="flex flex-wrap gap-2">
+                        ${g.options.map((opt, oIdx) => `
+                          <button type="button" onclick="session.gameAnswers[${idx}]=${oIdx}; renderStepContent();"
+                            class="kid-btn px-4 py-2 rounded-xl text-sm font-black ${pick === oIdx ? (isRight ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 hover:bg-purple-100 text-slate-800'}">
+                            ${opt}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                    ${pick !== undefined ? (isRight
+                      ? `<div class="text-sm font-black text-emerald-700 bg-emerald-50 p-2.5 rounded-xl">🎉 太厲害了！方法對、答案也全對！</div>`
+                      : `<div class="text-sm font-bold text-rose-700 bg-rose-50 p-2.5 rounded-xl">🕵️ 提示：${g.clue}</div>`
+                    ) : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${correctCount === total ? `
+              <div class="bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-4 text-sm text-emerald-950">
+                <strong>🏆 交錯闖關總結：</strong>全部過關！${confusedList.length ? `剛剛容易搞混的是：<strong>${[...new Set(confusedList)].join('、')}</strong>，下次特別留意喔！` : '完全沒被相似題型騙到，超強！'}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        const g = topic.physicalGuide;
+        mainBody = `
+          <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-5 space-y-4">
+            <h3 class="text-lg font-black text-amber-900">🔬 動手做實體實驗任務卡（搭配費曼語音講解）</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white p-4 rounded-2xl border-2 border-amber-200">
+                <div class="text-sm font-black text-amber-900 mb-2">🧰 準備材料</div>
+                <ul class="list-disc list-inside text-sm text-slate-700 space-y-1">${g.materials.map(m => `<li>${m}</li>`).join('')}</ul>
+              </div>
+              <div class="bg-rose-50 p-4 rounded-2xl border-2 border-rose-200">
+                <div class="text-sm font-black text-rose-900 mb-2">⚠️ 安全小叮嚀</div>
+                <p class="text-sm text-rose-800">${g.safety}</p>
+              </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border-2 border-amber-200">
+              <div class="text-sm font-black text-amber-900 mb-2">📋 跟著步驟做</div>
+              <ol class="list-decimal list-inside text-sm text-slate-700 space-y-1.5">${g.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            </div>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-sm font-black text-amber-950">📝 實驗語音日誌（試著像教二年級小朋友一樣說出你的發現！）：</label>
+                <button type="button" id="mic-btn-phys" onclick="startVoiceInput('input-physical-note', 'mic-btn-phys')"
+                  class="kid-btn px-4 py-1.5 bg-rose-500 text-white rounded-xl text-xs font-black">🎤 語音記錄</button>
+              </div>
+              <textarea id="input-physical-note" rows="3" oninput="session.physicalNote = this.value"
+                placeholder="說說看你摸到了什麼、看到了什麼變化..."
+                class="w-full p-3.5 rounded-2xl border-2 border-amber-300 bg-white text-base focus:outline-none">${escapeHtml(session.physicalNote)}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-xs font-black">第 4 步・${mode.icon} ${mode.name}</span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">${topic.emoji} ${topic.shortTitle}</h2>
+            </div>
+          </div>
+          ${mainBody}
+          <div class="flex justify-between pt-2">
+            <button onclick="goToStep(3)" class="kid-btn px-5 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-2xl text-sm font-black">← 看原本想法</button>
+            <button onclick="goToStep(5)" class="kid-btn px-7 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-base font-black shadow-md">
+              學完了！進入第 5 步「想法升級」 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. AI 小老師呼叫引擎（Gemini 3 Flash + 內建六大招式離線導師）
+    // =========================================================================
+    async function callGeminiWithFallback(strategyId, topic, userQuery, fallbackFn) {
+      const activeStrat = AI_STRATEGIES[strategyId] || AI_STRATEGIES.retrieval;
+      const stratData = STRATEGY_TOPIC_DATA[topic.id];
+      let aiReply = '';
+
+      try {
+        const apiKey = settings.geminiKey || '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const keyPointsText = stratData.keyPoints.map(k => k.label).join('；');
+        const payload = {
+          contents: [{ parts: [{ text: `主題：${topic.title}\n主題核心重點：${keyPointsText}\n學生說的話：${userQuery}` }] }],
+          systemInstruction: { parts: [{ text: activeStrat.systemPrompt }] }
+        };
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) { aiReply = text.trim(); break; }
+          }
+          if (res.status === 429 || res.status >= 500) {
+            await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+          } else {
+            break;
+          }
+        }
+      } catch (e) {
+        // 靜默切換至離線導師引擎
+      }
+      return aiReply || fallbackFn();
+    }
+
+    function generateSmartLocalReply(q, topic, strategy = 'retrieval', baseThought = '') {
+      const stratData = STRATEGY_TOPIC_DATA[topic.id];
+      if (strategy === 'retrieval') {
+        const matched = [], missed = [];
+        stratData.keyPoints.forEach(kp => {
+          const hit = kp.keywords.some(kw => q.includes(kw) || baseThought.includes(kw));
+          if (hit) matched.push(kp.label); else missed.push(kp.label);
+        });
+        const rightStr = matched.length ? matched.map(x => `• ${x}`).join('\n') : '• 你已經踏出主動回憶的第一步，很棒！';
+        const missHint = missed.length ? `還漏了 ${missed.length} 個重點！小提示：${topic.aiHints[0]}` : '核心重點你全都想起來了，超強！';
+        return `【主動回憶檢核表】\n✅ 說對的：\n${rightStr}\n🔍 漏掉的部分提示：${missHint}\n⚠️ 最容易忘記的 2 件事：\n${stratData.forgetReminders.join('\n')}`;
+      }
+      if (strategy === 'feynman') {
+        if (q.length < 16) return '哇～可是我才二年級，還聽不太懂耶！你可不可以用一個生活中的例子，慢慢講一個部分給我聽就好？（我等你說完喔！）';
+        if (q.includes('唭哩岸') || q.includes('砂岩')) return '喔喔！原來北投的唭哩岸石摸起來粗粗的！那我只問一個問題：以前的人為什麼愛用它來蓋城牆和廚房爐灶呀？';
+        if (q.includes('互刮') || q.includes('硬度')) return '好酷喔！互刮就能比硬度～那我只問一個問題：刮完出現「凹痕」的那一塊，到底是比較硬還是比較軟呀？';
+        if (q.includes('凹岸') || q.includes('凸岸')) return '我聽懂河流會轉彎了！那我只問一個問題：哪一邊水流比較慢，泥沙會停下來堆積呀？';
+        return '你剛才講得好清楚喔！不過我還有一個小地方不懂：這裡面最關鍵的原因是什麼呢？再教我一次好嗎？';
+      }
+      if (strategy === 'interleaving') {
+        const pair = stratData.interleavePairs[0];
+        return `【交錯辨別挑戰】大家最容易搞混「${pair.confusePair}」！先不急著講答案，請問遇到這兩種概念時，你會先看哪一個線索來區分它們？`;
+      }
+      if (strategy === 'detective') {
+        return `【找到第一個關鍵步驟！】先別看答案喔～回頭檢查一下你剛剛的想法：${topic.aiHints[1]} 照這個線索重檢查一次，你發現是哪一個觀念想反了嗎？`;
+      }
+      return `很棒的提問！老師給你一個小線索：${topic.aiHints[0]} 看完後你覺得答案是什麼呢？`;
+    }
+
+    async function askAIHelper() {
+      const input = document.getElementById('ai-user-q');
+      const q = input ? input.value.trim() : '';
+      if (!q) { showToast('請先點重點問題或按「🎤 說話」喔！', 'warn'); return; }
+      input.value = '';
+      session.aiChatLog.push({ role: 'user', text: q });
+      session.aiLoading = true;
+      renderStepContent();
+
+      const topic = TOPICS[session.topicId];
+      const reply = await callGeminiWithFallback(
+        session.aiStrategy,
+        topic,
+        `原本想法：${session.initialThought}\n現在輸入：${q}`,
+        () => generateSmartLocalReply(q, topic, session.aiStrategy, session.initialThought)
+      );
+      const tagMap = { retrieval: '🧠 提取檢核師：', feynman: '🧒 二年級小朋友：', interleaving: '🔀 交錯教練：', detective: '🕵️ 錯題偵探：' };
+      session.aiLoading = false;
+      session.aiChatLog.push({ role: 'ai', text: reply, stratTag: tagMap[session.aiStrategy] || '🤖 AI 老師：' });
+      renderStepContent();
+      setTimeout(() => { const list = document.getElementById('ai-chat-list'); if (list) list.scrollTop = list.scrollHeight; }, 50);
+    }
+
+    // =========================================================================
+    // 11. 六大招式獨立自主練功房（由頂部下拉選單切換進入）
+    // =========================================================================
+    function initHubSpacedState() {
+      const pool = [];
+      Object.values(TOPICS).forEach(t => {
+        t.tests.delayed.forEach(q => pool.push({ topicId: t.id, topicName: t.shortTitle, q: q.q, opts: q.opts, a: q.a, hint: t.aiHints[0] }));
+      });
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      hubState.spacedState = { items: pool.slice(0, 5), idx: 0, wrongTopics: {}, triedWrong: false, score: 0 };
+    }
+
+    function initHubInterleaving() {
+      const ids = ['T3', 'T1', 'T2', 'T4'];
+      const items = ids.map(tid => {
+        const gIdx = Math.floor(Math.random() * TOPICS[tid].gameItems.length);
+        return { topicId: tid, topicName: TOPICS[tid].shortTitle, game: TOPICS[tid].gameItems[gIdx], method: STRATEGY_TOPIC_DATA[tid].interleavePairs[gIdx] };
+      });
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      hubState.interleaveItems = items;
+      hubState.interleaveMethodPick = {};
+      hubState.interleaveAnsPick = {};
+    }
+
+    function renderStrategyHub() {
+      const container = document.getElementById('view-strategies');
+      const doneCount = Object.keys(hubState.completed).length;
+      const topic = TOPICS[hubState.topicId];
+      const showTopicBar = hubState.strategyId !== 'spaced' && hubState.strategyId !== 'interleaving';
+
+      container.innerHTML = `
+        <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 rounded-3xl p-5 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-black">
+              <span>🗺️ 六大招式練功房</span><span>•</span><span>🌟 已練過 ${doneCount} / 6 招</span>
+            </div>
+            <h2 class="text-2xl font-black">用上方下拉選單自由切換六大 AI 學習招式！</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select onchange="openStrategyHub(this.value)"
+              class="px-3.5 py-2.5 rounded-2xl bg-white text-indigo-900 text-xs sm:text-sm font-black shadow focus:outline-none">
+              ${HUB_STRATEGIES_META.map(s => `<option value="${s.id}" ${hubState.strategyId === s.id ? 'selected' : ''}>${s.icon} ${s.num}. ${s.name}（${s.sub}）${hubState.completed[s.id] ? ' ✓' : ''}</option>`).join('')}
+            </select>
+            <button type="button" onclick="openStrategyMapModal()" class="kid-btn px-3.5 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-2xl text-xs font-black">📖 對照表</button>
+            <button type="button" onclick="closeStrategyHub(); switchMainTab('learn')" class="kid-btn px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-900 rounded-2xl text-xs sm:text-sm font-black shadow">🎒 回四模式探險</button>
+          </div>
+        </div>
+
+        ${showTopicBar ? `
+          <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 flex flex-wrap items-center gap-2 shadow-sm">
+            <span class="text-xs sm:text-sm font-black text-amber-900">📚 練習主題：</span>
+            ${Object.values(TOPICS).map(t => `
+              <button type="button" onclick="hubState.topicId='${t.id}'; hubState.retrievalFeedback=''; hubState.metaResult=null; hubState.metaAnswers={}; hubState.metaConf={}; renderStrategyHub();"
+                class="kid-btn px-3 py-1.5 rounded-xl text-xs font-black border-2 ${hubState.topicId === t.id ? 'bg-orange-500 text-white border-orange-600 shadow' : 'bg-amber-50 text-slate-700 border-amber-200'}">
+                ${t.emoji} ${t.shortTitle}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-md space-y-5">
+          ${renderHubStrategyBody(topic)}
+        </div>
+      `;
+    }
+
+    function renderHubStrategyBody(topic) {
+      if (hubState.strategyId === 'retrieval') {
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-black text-slate-800">🧠 招式 1・提取回憶：闔上課本說出「${topic.shortTitle}」重點</h3>
+              <button type="button" id="hub-mic-ret" onclick="startVoiceInput('hub-ret-input', 'hub-mic-ret')" class="kid-btn px-4 py-2 bg-rose-500 text-white rounded-2xl text-xs sm:text-sm font-black">🎤 用說的輸入</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${topic.thoughtChips.map(c => `<button type="button" onclick="hubState.retrievalInput=(hubState.retrievalInput?hubState.retrievalInput+' ':'')+'${escapeAttr(c)}'; renderStrategyHub();" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-xs font-bold text-sky-900">➕ ${c}</button>`).join('')}
+            </div>
+            <textarea id="hub-ret-input" rows="4" oninput="hubState.retrievalInput=this.value" placeholder="不要看課本，想到什麼就說或點積木..."
+              class="w-full p-4 rounded-2xl border-2 border-sky-300 bg-sky-50/30 text-base">${escapeHtml(hubState.retrievalInput)}</textarea>
+            <div class="flex justify-end">
+              <button type="button" onclick="runHubRetrievalCheck()" ${hubState.loading ? 'disabled' : ''} class="kid-btn px-6 py-3 bg-sky-600 text-white rounded-2xl text-sm font-black shadow">
+                ${hubState.loading ? '批改中...' : '🧠 交給 AI 分類「說對的 / 漏掉的 / 最易忘 2 件事」'}
+              </button>
+            </div>
+            ${hubState.retrievalFeedback ? `
+              <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-2 fade-in">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-sky-900">🤖 AI 提取檢核報告</span>
+                  <button type="button" onclick="speakText('${escapeAttr(hubState.retrievalFeedback)}')" class="px-3 py-1 bg-white border border-sky-300 rounded-xl text-xs font-black">🔊 朗讀</button>
+                </div>
+                <div class="text-sm sm:text-base whitespace-pre-line text-slate-800">${escapeHtml(hubState.retrievalFeedback)}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (hubState.strategyId === 'feynman') {
+        const starters = FEYNMAN_STARTERS[topic.id] || [];
+        return `
+          <div class="space-y-4">
+            <h3 class="text-xl font-black text-slate-800">🧒 招式 2・費曼學習法：教完全不懂的「二年級小朋友」</h3>
+            <div class="flex flex-wrap gap-2 bg-amber-50 p-3 rounded-2xl border border-amber-200">
+              ${starters.map(st => `<button type="button" onclick="document.getElementById('hub-feynman-input').value='小宇我教你喔！關於「${escapeAttr(st)}」，其實就是：';" class="px-3 py-1.5 bg-white border border-amber-300 rounded-xl text-xs font-bold text-amber-950">📣 ${st}</button>`).join('')}
+            </div>
+            <div id="hub-feynman-chat" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3 max-h-64 overflow-y-auto">
+              ${hubState.feynmanChat.length === 0
+                ? `<div class="bg-white border-2 border-amber-200 rounded-2xl p-3 text-sm"><strong>🧒 二年級小宇：</strong>哥哥姊姊好！我不懂「${topic.shortTitle}」，你可以用簡單的話講給我聽嗎？</div>`
+                : hubState.feynmanChat.map(c => `<div class="p-3 rounded-2xl text-sm flex justify-between gap-2 whitespace-pre-line ${c.role === 'user' ? 'bg-orange-500 text-white ml-8 font-bold' : 'bg-white border-2 border-amber-200 mr-8'}"><div><strong>${c.role === 'user' ? '🧑‍🏫 我：' : '🧒 小宇：'}</strong>${escapeHtml(c.text)}</div>${c.role === 'ai' ? `<button type="button" onclick="speakText('${escapeAttr(c.text)}')">🔊</button>` : ''}</div>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="hub-feynman-input" type="text" onkeydown="if(event.key==='Enter'){sendHubFeynman();}" placeholder="用二年級聽得懂的話講給小宇聽..." class="flex-1 min-w-[180px] px-4 py-3 rounded-2xl border-2 border-amber-300 text-sm" />
+              <button type="button" id="hub-mic-feynman" onclick="startVoiceInput('hub-feynman-input','hub-mic-feynman')" class="kid-btn px-4 py-3 bg-rose-500 text-white rounded-2xl text-sm font-black">🎤 說話</button>
+              <button type="button" onclick="sendHubFeynman()" ${hubState.loading ? 'disabled' : ''} class="kid-btn px-5 py-3 bg-amber-500 text-white rounded-2xl text-sm font-black">${hubState.loading ? '聽講中...' : '講給他聽 🚀'}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (hubState.strategyId === 'spaced') {
+        const st = hubState.spacedState;
+        if (st.idx >= st.items.length) {
+          const weak = Object.entries(st.wrongTopics).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+          return `
+            <div class="text-center space-y-4">
+              <div class="text-5xl">🏆</div>
+              <h3 class="text-2xl font-black">跨週間隔重複大亂鬥完成！一次答對 ${st.score} / ${st.items.length} 題</h3>
+              <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 text-left text-sm space-y-2 max-w-2xl mx-auto">
+                <div><strong>📌 最需要複習：</strong>${weak.length ? weak.join('、') : '全部都很穩，記憶超強！'}</div>
+                <div><strong>💡 下次要先想起的三件事：</strong>
+                  <ul class="list-disc list-inside mt-1">
+                    <li>北投「唭哩岸石」是沉積岩（石英砂岩），互刮出現凹痕的比較軟。</li>
+                    <li>河流轉彎「凹岸侵蝕、凸岸堆積」；石頭由上游到下游變小變圓。</li>
+                    <li>土壤底層小石子粗沙、水面枯葉；地震「趴下、掩護、穩住」不搭電梯！</li>
+                  </ul>
+                </div>
+              </div>
+              <button type="button" onclick="initHubSpacedState(); renderStrategyHub();" class="kid-btn px-6 py-3 bg-purple-600 text-white rounded-2xl text-sm font-black">🔄 再抽 5 題</button>
+            </div>
+          `;
+        }
+        const cur = st.items[st.idx];
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-purple-900">⏳ 招式 3・間隔重複（第 ${st.idx + 1} / ${st.items.length} 題，不提示哪一週）</h3>
+              <button type="button" onclick="speakText('${escapeAttr(cur.q)}')" class="px-3 py-1.5 bg-purple-50 border border-purple-200 rounded-xl text-xs font-black">🔊 朗讀</button>
+            </div>
+            <div class="p-4 bg-purple-50 border-2 border-purple-200 rounded-2xl text-lg font-black">${cur.q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${cur.opts.map((opt, oIdx) => `<button type="button" onclick="answerHubSpaced(${oIdx})" class="kid-btn p-4 text-left rounded-2xl border-2 border-slate-200 hover:border-purple-500 bg-white font-bold">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`).join('')}
+            </div>
+            ${st.triedWrong ? `<div class="bg-rose-50 border-2 border-rose-300 p-3.5 rounded-2xl text-sm font-bold text-rose-900">💡 提示：${cur.hint}（再選一次！）</div>` : ''}
+          </div>
+        `;
+      }
+
+      if (hubState.strategyId === 'interleaving') {
+        let doneRight = 0;
+        hubState.interleaveItems.forEach((it, idx) => { if (hubState.interleaveAnsPick[idx] === it.game.ans) doneRight++; });
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-black text-slate-800">🔀 招式 4・跨單元交錯辨別：先選判斷方法，再選答案！</h3>
+              <button type="button" onclick="initHubInterleaving(); renderStrategyHub();" class="kid-btn px-4 py-2 bg-indigo-100 text-indigo-900 rounded-xl text-xs font-black">🎲 換一組混題</button>
+            </div>
+            ${hubState.interleaveItems.map((it, idx) => {
+              const mPick = hubState.interleaveMethodPick[idx];
+              const mRight = mPick === it.method.methodAns;
+              const aPick = hubState.interleaveAnsPick[idx];
+              const aRight = aPick === it.game.ans;
+              return `
+                <div class="p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/20 space-y-3">
+                  <div class="text-base font-black">混題 ${idx + 1}：${it.game.q}</div>
+                  <div class="bg-white p-3 rounded-xl border border-indigo-200 space-y-2">
+                    <div class="text-xs font-black text-indigo-900">① 步驟 A：這題該用哪個方法判斷？</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${it.method.methodOpts.map((mo, moIdx) => `<button type="button" onclick="hubState.interleaveMethodPick[${idx}]=${moIdx}; renderStrategyHub();" class="kid-btn px-3 py-1.5 rounded-xl text-xs font-bold border ${mPick === moIdx ? (mRight ? 'bg-indigo-600 text-white' : 'bg-amber-500 text-white') : 'bg-slate-50 text-slate-700'}">${mo}</button>`).join('')}
+                    </div>
+                    ${mPick !== undefined && !mRight ? `<div class="text-xs font-bold text-amber-800 bg-amber-50 p-2 rounded-lg">🤔 反問：${it.method.methodClue}</div>` : ''}
+                  </div>
+                  <div class="${mRight ? '' : 'opacity-60'} flex flex-wrap gap-2">
+                    ${it.game.options.map((opt, oIdx) => `<button type="button" onclick="pickHubInterleaveAns(${idx},${oIdx})" class="kid-btn px-4 py-2 rounded-xl text-sm font-black ${aPick === oIdx ? (aRight ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-white border-2 border-slate-200'}">${opt}</button>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            ${doneRight === hubState.interleaveItems.length ? `<div class="bg-emerald-100 border-2 border-emerald-400 p-4 rounded-2xl text-sm font-black text-emerald-900">🏆 跨單元混題全對！你已經學會先判斷方法再答題囉！</div>` : ''}
+          </div>
+        `;
+      }
+
+      if (hubState.strategyId === 'metacog') {
+        const qs = topic.tests.pre;
+        return `
+          <div class="space-y-4">
+            <h3 class="text-xl font-black text-slate-800">🎯 招式 5・後設認知：作答前先猜把握度，揪出「以為會其實不會」！</h3>
+            ${qs.map((item, idx) => {
+              const conf = hubState.metaConf[idx] || '';
+              const ans = hubState.metaAnswers[idx];
+              return `
+                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-emerald-50/20 space-y-2.5">
+                  <div class="text-base font-black">${idx + 1}. ${item.q}</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${[{ k: 'high', l: '😎 很有把握' }, { k: 'medium', l: '🤔 不太確定' }, { k: 'guess', l: '🎲 用猜的' }].map(c => `<button type="button" onclick="hubState.metaConf[${idx}]='${c.k}'; renderStrategyHub();" class="px-2.5 py-1 rounded-lg text-xs font-black border ${conf === c.k ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700'}">${c.l}</button>`).join('')}
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${item.opts.map((opt, oIdx) => `<button type="button" onclick="hubState.metaAnswers[${idx}]=${oIdx}; renderStrategyHub();" class="p-3 rounded-xl border-2 text-left text-sm font-bold ${ans === oIdx ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white border-slate-200'}">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <div class="flex justify-end">
+              <button type="button" onclick="submitHubMetacog()" class="kid-btn px-6 py-3 bg-emerald-600 text-white rounded-2xl text-sm font-black shadow">📊 產生「把握度 × 對錯」對照表</button>
+            </div>
+            ${hubState.metaResult ? renderMetacogTableHtml(hubState.metaResult) : ''}
+          </div>
+        `;
+      }
+
+      const cases = DETECTIVE_CASES[topic.id] || [];
+      return `
+        <div class="space-y-4">
+          <h3 class="text-xl font-black text-slate-800">🕵️ 招式 6・錯題偵探：找出「第一個開始錯的地方」！</h3>
+          <div class="flex flex-wrap gap-2 bg-rose-50 p-3 rounded-2xl border border-rose-200">
+            ${cases.map(cs => `<button type="button" onclick="sendHubDetective('${escapeAttr(cs.text)}')" class="px-3 py-1.5 bg-white border border-rose-300 rounded-xl text-xs font-bold text-rose-900">🚨 ${cs.label}</button>`).join('')}
+          </div>
+          <div id="hub-detective-chat" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3 max-h-64 overflow-y-auto">
+            ${hubState.detectiveChat.length === 0
+              ? `<div class="bg-white border-2 border-rose-200 rounded-2xl p-3 text-sm"><strong>🕵️ 錯題偵探：</strong>點上面常見錯題，或用說的告訴我你寫錯的題目，我幫你找出第一個想錯的地方！</div>`
+              : hubState.detectiveChat.map(c => `<div class="p-3 rounded-2xl text-sm flex justify-between gap-2 whitespace-pre-line ${c.role === 'user' ? 'bg-orange-500 text-white ml-8 font-bold' : 'bg-white border-2 border-rose-200 mr-8'}"><div><strong>${c.role === 'user' ? '🧒 我：' : '🕵️ 偵探：'}</strong>${escapeHtml(c.text)}</div>${c.role === 'ai' ? `<button type="button" onclick="speakText('${escapeAttr(c.text)}')">🔊</button>` : ''}</div>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="hub-detective-input" type="text" onkeydown="if(event.key==='Enter'){sendHubDetective();}" placeholder="輸入寫錯的題目與原本的想法..." class="flex-1 min-w-[180px] px-4 py-3 rounded-2xl border-2 border-rose-300 text-sm" />
+            <button type="button" id="hub-mic-detective" onclick="startVoiceInput('hub-detective-input','hub-mic-detective')" class="kid-btn px-4 py-3 bg-rose-500 text-white rounded-2xl text-sm font-black">🎤 報案</button>
+            <button type="button" onclick="sendHubDetective()" ${hubState.loading ? 'disabled' : ''} class="kid-btn px-5 py-3 bg-rose-600 text-white rounded-2xl text-sm font-black">${hubState.loading ? '辦案中...' : '送給偵探 🔍'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runHubRetrievalCheck() {
+      if (hubState.retrievalInput.trim().length < 5) { showToast('請先輸入或說出至少 5 個字！', 'warn'); return; }
+      hubState.loading = true; renderStrategyHub();
+      const topic = TOPICS[hubState.topicId];
+      hubState.retrievalFeedback = await callGeminiWithFallback('retrieval', topic, hubState.retrievalInput, () => generateSmartLocalReply(hubState.retrievalInput, topic, 'retrieval'));
+      hubState.completed.retrieval = true; hubState.loading = false; renderStrategyHub();
+    }
+
+    async function sendHubFeynman() {
+      const inp = document.getElementById('hub-feynman-input');
+      const text = inp ? inp.value.trim() : '';
+      if (!text) { showToast('請先講一段話教小宇喔！', 'warn'); return; }
+      inp.value = ''; hubState.feynmanChat.push({ role: 'user', text }); hubState.loading = true; renderStrategyHub();
+      const topic = TOPICS[hubState.topicId];
+      const reply = await callGeminiWithFallback('feynman', topic, text, () => generateSmartLocalReply(text, topic, 'feynman'));
+      hubState.feynmanChat.push({ role: 'ai', text: reply }); hubState.completed.feynman = true; hubState.loading = false; renderStrategyHub();
+    }
+
+    function answerHubSpaced(oIdx) {
+      const st = hubState.spacedState; const cur = st.items[st.idx];
+      if (oIdx === cur.a) {
+        if (!st.triedWrong) st.score++;
+        st.idx++; st.triedWrong = false;
+        if (st.idx >= st.items.length) hubState.completed.spaced = true;
+        showToast('答對了！', 'success');
+      } else {
+        st.triedWrong = true; st.wrongTopics[cur.topicName] = (st.wrongTopics[cur.topicName] || 0) + 1;
+      }
+      renderStrategyHub();
+    }
+
+    function pickHubInterleaveAns(idx, oIdx) {
+      hubState.interleaveAnsPick[idx] = oIdx;
+      if (hubState.interleaveItems.every((it, i) => hubState.interleaveAnsPick[i] === it.game.ans)) hubState.completed.interleaving = true;
+      renderStrategyHub();
+    }
+
+    function submitHubMetacog() {
+      const qs = TOPICS[hubState.topicId].tests.pre;
+      if (Object.keys(hubState.metaAnswers).length < qs.length || Object.keys(hubState.metaConf).length < qs.length) {
+        showToast('請把全部題目的把握度與答案都選完喔！', 'warn'); return;
+      }
+      hubState.metaResult = computeMetacogMatrix(qs, hubState.metaAnswers, hubState.metaConf);
+      hubState.completed.metacog = true; renderStrategyHub();
+    }
+
+    async function sendHubDetective(preset) {
+      const inp = document.getElementById('hub-detective-input');
+      const text = preset || (inp ? inp.value.trim() : '');
+      if (!text) { showToast('請輸入寫錯的題目或點常見錯題！', 'warn'); return; }
+      if (inp && !preset) inp.value = '';
+      hubState.detectiveChat.push({ role: 'user', text }); hubState.loading = true; renderStrategyHub();
+      const topic = TOPICS[hubState.topicId];
+      const reply = await callGeminiWithFallback('detective', topic, text, () => generateSmartLocalReply(text, topic, 'detective'));
+      hubState.detectiveChat.push({ role: 'ai', text: reply }); hubState.completed.detective = true; hubState.loading = false; renderStrategyHub();
+    }
+
+    function openStrategyMapModal() {
+      document.getElementById('modal-title').textContent = '📖 四種學習模式 × 六大 AI 學習招式對照表';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200"><strong>🧠 1. 提取（主動回憶）</strong>：第 3 步先想想 ＋ 文字/圖像 AI 檢核（分類說對的、漏掉的與最易忘 2 件事）。</div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200"><strong>🧒 2. 說給別人聽（費曼）</strong>：AI 扮演二年級小朋友一次只問 1 題 ＋ 實體實驗語音講解。</div>
+          <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200"><strong>⏳ 3. 間隔（間隔重複）</strong>：跨週混題大亂鬥 ＋ 儀表板 7 日延宕測驗。</div>
+          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200"><strong>🔀 4. 交錯（交錯練習）</strong>：互動遊戲模式兩階段作答（先選判斷方法 → 再選答案）。</div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><strong>🎯 5. 後設認知</strong>：前測與後測皆內建「把握程度 × 對錯」對照表，揪出以為會其實不會的盲點。</div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200"><strong>🕵️ 6. 錯題偵探</strong>：前測錯題一鍵送檢，找出第一個想錯的地方並反問引導。</div>
+        </div>
+        <div class="flex justify-end"><button onclick="closeModal()" class="kid-btn px-5 py-2 bg-orange-500 text-white rounded-xl text-sm font-black">太清楚了！</button></div>
+      `;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 12. 存檔、Google 試算表同步 ＆ 成長儀表板
+    // =========================================================================
+    async function submitPostAndSave() {
+      const qs = TOPICS[session.topicId].tests.post;
+      if (Object.keys(session.postAnswers).length < qs.length || Object.keys(session.postConfidence).length < qs.length) {
+        showToast('請把全部題目的「把握程度」與「答案」都選完再交卷喔！', 'warn');
+        return;
+      }
+      stopSessionTimer();
+      let correct = 0;
+      qs.forEach((q, idx) => { if (session.postAnswers[idx] === q.a) correct++; });
+      session.postScore = Math.round((correct / qs.length) * 100);
+      session.postMetacog = computeMetacogMatrix(qs, session.postAnswers, session.postConfidence);
+
+      const topic = TOPICS[session.topicId];
+      const mode = MODES[session.modeId];
+      const motAvg = Number((session.motivation.reduce((a, b) => a + b, 0) / session.motivation.length).toFixed(2));
+      const now = new Date();
+      const rec = {
+        id: `REC_${now.getTime()}`,
+        timestamp: now.toLocaleString('zh-TW'),
+        studentName: settings.studentName || '探險小隊長',
+        topicId: topic.id,
+        topicName: topic.shortTitle,
+        modeId: mode.id,
+        modeName: mode.short,
+        preScore: session.preScore,
+        postScore: session.postScore,
+        gain: session.postScore - session.preScore,
+        delayedScore: '',
+        motivationAvg: motAvg,
+        durationSec: session.durationSec,
+        initialThought: session.initialThought,
+        revisedThought: session.revisedThought,
+        reflection: session.reflection,
+        aiLog: `招式(${AI_STRATEGIES[session.aiStrategy]?.short || '互動'})；後設認知盲點${session.postMetacog.highWrong}題`
+      };
+
+      records.unshift(rec);
+      persistRecords();
+
+      const syncOk = await pushRecordToGoogleSheets(rec);
+      session.syncStatus = syncOk
+        ? '☁️ 已自動寫入本機紀錄並傳送至你的 Google 試算表！'
+        : '💾 已儲存在本機！若要自動寫入 Google 試算表，請到右上角「⚙️ 試算表設定」貼上 /exec 網址。';
+
+      goToStep(7);
+    }
+
+    async function pushRecordToGoogleSheets(rec) {
+      if (!settings.sheetsUrl || !settings.sheetsUrl.includes('/exec')) return false;
+      try {
+        await fetch(settings.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'append', record: rec })
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pullFromGoogleSheets() {
+      if (!settings.sheetsUrl || !settings.sheetsUrl.includes('/exec')) {
+        showToast('請先到「⚙️ 試算表設定」貼上 Apps Script 的 /exec 網址！', 'warn');
+        return;
+      }
+      try {
+        const res = await fetch(`${settings.sheetsUrl}?action=list`);
+        const data = await res.json();
+        if (data && Array.isArray(data.records)) {
+          const map = new Map(records.map(r => [r.id, r]));
+          data.records.forEach(r => { if (r.id) map.set(r.id, r); });
+          records = Array.from(map.values());
+          persistRecords();
+          renderDashboard();
+          showToast(`☁️ 成功同步 ${data.records.length} 筆試算表紀錄！`, 'success');
+        }
+      } catch (e) {
+        showToast('同步失敗，請確認 Apps Script 權限已設為「所有人」！', 'error');
+      }
+    }
+
+    function renderDashboard() {
+      const total = records.length;
+      const avgGain = total ? (records.reduce((s, r) => s + Number(r.gain || 0), 0) / total).toFixed(1) : '0';
+      const avgMot = total ? (records.reduce((s, r) => s + Number(r.motivationAvg || 0), 0) / total).toFixed(1) : '0';
+      const delayedCnt = records.filter(r => r.delayedScore !== '' && r.delayedScore !== null && r.delayedScore !== undefined).length;
+
+      document.getElementById('dashboard-stats').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border-2 border-amber-200"><div class="text-xs font-black text-slate-500">完成探險次數</div><div class="text-2xl font-black text-orange-600 mt-1">${total} 次</div></div>
+        <div class="bg-white p-4 rounded-2xl border-2 border-emerald-200"><div class="text-xs font-black text-slate-500">平均進步分數</div><div class="text-2xl font-black text-emerald-600 mt-1">+${avgGain} 分</div></div>
+        <div class="bg-white p-4 rounded-2xl border-2 border-sky-200"><div class="text-xs font-black text-slate-500">平均學習動機</div><div class="text-2xl font-black text-sky-600 mt-1">${avgMot} ★</div></div>
+        <div class="bg-white p-4 rounded-2xl border-2 border-purple-200"><div class="text-xs font-black text-slate-500">完成延宕測驗</div><div class="text-2xl font-black text-purple-600 mt-1">${delayedCnt} 筆</div></div>
+      `;
+
+      // 繪製 Chart.js 圖表
+      const modeList = Object.values(MODES);
+      const calcAvg = (mId, field) => {
+        const arr = records.filter(r => r.modeId === mId && r[field] !== '' && r[field] !== undefined && r[field] !== null);
+        return arr.length ? Math.round(arr.reduce((s, r) => s + Number(r[field]), 0) / arr.length) : 0;
+      };
+      const ctx = document.getElementById('modeChart').getContext('2d');
+      if (modeChartInstance) modeChartInstance.destroy();
+      modeChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: modeList.map(m => `${m.icon} ${m.short}`),
+          datasets: [
+            { label: '前測平均', data: modeList.map(m => calcAvg(m.id, 'preScore')), backgroundColor: '#38BDF8', borderRadius: 8 },
+            { label: '後測平均', data: modeList.map(m => calcAvg(m.id, 'postScore')), backgroundColor: '#10B981', borderRadius: 8 },
+            { label: '7日延宕', data: modeList.map(m => calcAvg(m.id, 'delayedScore')), backgroundColor: '#A855F7', borderRadius: 8 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      const tableEl = document.getElementById('dashboard-table');
+      if (!records.length) {
+        tableEl.innerHTML = `<div class="text-center text-sm text-slate-400 py-8">還沒有探險紀錄喔！快去「🎒 開始探險」完成第一次挑戰吧！</div>`;
+        return;
+      }
+      tableEl.innerHTML = `
+        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <thead class="bg-amber-100 text-amber-950">
+            <tr>
+              <th class="p-2.5 rounded-tl-xl">時間 / 姓名</th>
+              <th class="p-2.5">模式</th>
+              <th class="p-2.5">主題</th>
+              <th class="p-2.5 text-center">前測→後測</th>
+              <th class="p-2.5 text-center">7日延宕</th>
+              <th class="p-2.5 rounded-tr-xl text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-amber-100">
+            ${records.map(r => `
+              <tr class="hover:bg-amber-50/50">
+                <td class="p-2.5"><div class="font-black">${escapeHtml(r.studentName)}</div><div class="text-[11px] text-slate-400">${escapeHtml(r.timestamp)}</div></td>
+                <td class="p-2.5 font-bold">${escapeHtml(r.modeName)}</td>
+                <td class="p-2.5">${escapeHtml(r.topicName)}</td>
+                <td class="p-2.5 text-center font-black">${r.preScore} → <span class="text-emerald-600">${r.postScore}</span></td>
+                <td class="p-2.5 text-center font-black text-purple-700">${r.delayedScore !== '' && r.delayedScore !== undefined ? r.delayedScore + ' 分' : '未測'}</td>
+                <td class="p-2.5 text-center">
+                  <button onclick="openDelayedTestModal('${r.id}')" class="px-2.5 py-1 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-lg text-xs font-black">📅 延宕測驗</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openDelayedTestModal(recId) {
+      const rec = records.find(r => r.id === recId);
+      if (!rec) return;
+      const topic = TOPICS[rec.topicId] || TOPICS.T3;
+      const qs = topic.tests.delayed;
+      document.getElementById('modal-title').textContent = `📅 7日延宕記憶測驗｜${topic.shortTitle}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-4">
+          ${qs.map((q, idx) => `
+            <div class="p-3.5 bg-purple-50 rounded-2xl border border-purple-200 space-y-2">
+              <div class="font-black text-sm">${idx + 1}. ${q.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${q.opts.map((opt, oIdx) => `
+                  <label class="flex items-center gap-2 p-2.5 bg-white rounded-xl border cursor-pointer text-xs sm:text-sm font-bold">
+                    <input type="radio" name="del_q_${idx}" value="${oIdx}" /> ${opt}
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+          <div class="flex justify-end">
+            <button onclick="submitDelayedTest('${rec.id}')" class="kid-btn px-5 py-2.5 bg-purple-600 text-white rounded-xl text-sm font-black">交卷更新分數</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    async function submitDelayedTest(recId) {
+      const rec = records.find(r => r.id === recId);
+      const qs = (TOPICS[rec.topicId] || TOPICS.T3).tests.delayed;
+      let correct = 0;
+      for (let i = 0; i < qs.length; i++) {
+        const sel = document.querySelector(`input[name="del_q_${i}"]:checked`);
+        if (!sel) { showToast('請把延宕測驗全部選完喔！', 'warn'); return; }
+        if (Number(sel.value) === qs[i].a) correct++;
+      }
+      rec.delayedScore = Math.round((correct / qs.length) * 100);
+      persistRecords();
+      await pushRecordToGoogleSheets(rec);
+      closeModal();
+      renderDashboard();
+      showToast(`🎉 7日延宕測驗 ${rec.delayedScore} 分已更新！`, 'success');
+    }
+
+    function exportCSV() {
+      const headers = ['ID', '時間', '姓名', '模式', '主題', '前測', '後測', '進步', '7日延宕', '動機', 'AI互動紀錄'];
+      const rows = records.map(r => [r.id, r.timestamp, r.studentName, r.modeName, r.topicName, r.preScore, r.postScore, r.gain, r.delayedScore, r.motivationAvg, r.aiLog]);
+      const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `小小探險家學習紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' }));
+      a.download = `小小探險家備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    // =========================================================================
+    // 13. Google Apps Script (Code.gs) 產生與設定分頁
+    // =========================================================================
+    const GAS_CODE = `// 貼到 Google 試算表「擴充功能 → Apps Script」並部署為網頁應用程式（存取權選「所有人」）
+const SPREADSHEET_ID = '${TARGET_SPREADSHEET_ID}';
+const SHEET_NAME = '學習紀錄';
+
+function getSheet_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(['id','timestamp','studentName','topicId','topicName','modeId','modeName','preScore','postScore','gain','delayedScore','motivationAvg','durationSec','initialThought','revisedThought','reflection','aiLog']);
+  }
+  return sheet;
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const r = body.record;
+    const sheet = getSheet_();
+    const rows = sheet.getDataRange().getValues();
+    let rowIdx = -1;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(r.id)) { rowIdx = i + 1; break; }
+    }
+    const vals = [r.id, r.timestamp, r.studentName, r.topicId, r.topicName, r.modeId, r.modeName, r.preScore, r.postScore, r.gain, r.delayedScore ?? '', r.motivationAvg, r.durationSec, r.initialThought, r.revisedThought, r.reflection, r.aiLog];
+    if (rowIdx > 0) sheet.getRange(rowIdx, 1, 1, vals.length).setValues([vals]);
+    else sheet.appendRow(vals);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  const sheet = getSheet_();
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0] || [];
+  const records = data.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, records })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function renderSetupTab() {
+      document.getElementById('input-sheets-url').value = settings.sheetsUrl || '';
+      document.getElementById('input-gemini-key').value = settings.geminiKey || '';
+      document.getElementById('gas-code-block').textContent = GAS_CODE;
+    }
+
+    function saveSettings() {
+      settings.sheetsUrl = document.getElementById('input-sheets-url').value.trim();
+      settings.geminiKey = document.getElementById('input-gemini-key').value.trim();
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      showToast('✅ 設定已儲存！', 'success');
+    }
+
+    async function testSheetsConnection() {
+      saveSettings();
+      if (!settings.sheetsUrl || !settings.sheetsUrl.includes('/exec')) {
+        showToast('請先貼上正確的 Apps Script 網頁應用程式網址（/exec 結尾）！', 'warn');
+        return;
+      }
+      const ok = await pushRecordToGoogleSheets({
+        id: 'TEST_' + Date.now(),
+        timestamp: new Date().toLocaleString('zh-TW'),
+        studentName: settings.studentName || '測試小隊長',
+        topicId: 'T3',
+        topicName: '岩石、礦物與北投唭哩岸石',
+        modeId: 'image_ai',
+        modeName: '圖像＋AI',
+        preScore: 75,
+        postScore: 100,
+        gain: 25,
+        delayedScore: '',
+        motivationAvg: 5,
+        durationSec: 120,
+        initialThought: '測試寫入北投唭哩岸石紀錄',
+        revisedThought: '測試成功！',
+        reflection: '連線正常',
+        aiLog: '連線測試'
+      });
+      if (ok) showToast('☁️ 已送出測試資料！請打開你的 Google 試算表「學習紀錄」工作表查看！', 'success');
+      else showToast('傳送失敗，請檢查網址是否正確！', 'error');
+    }
+
+    function copyGasCode() {
+      const ta = document.createElement('textarea');
+      ta.value = GAS_CODE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 已複製 Code.gs！快去試算表的 Apps Script 貼上吧！', 'success');
+    }
+
+    // =========================================================================
+    // 14. 系統啟動初始化
+    // =========================================================================
+    window.onload = function () {
+      renderProgressBar();
+      renderStepContent();
+      renderSetupTab();
+    };
+  </script>
+</body>
+</html>
